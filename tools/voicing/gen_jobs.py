@@ -117,4 +117,24 @@ renders.append({"name": "sync-vco2-up7",
                 "notes": [[48, 100, 0.05, 1.5]], "duration": 1.7})
 job("14-oscillators", renders)
 
+# 15: resonance law in detail and cross mod measured with VCO-2 in LOW FREQ mode, so the
+# pitch of VCO-1 can be tracked over time (depth law, linear or exponential FM)
+renders = []
+for c in (0.4, 0.6):
+    for res in (0.0, 0.2, 0.35, 0.5, 0.65, 0.75, 0.85, 0.92, 0.97):
+        renders.append({"name": f"res-c{int(c*100):03d}-r{int(res*100):03d}",
+                        "params": p(**NOISE, vcf_cutoff=c, vcf_resonance=res, vcf_slope=1.0),
+                        "notes": [[60, 100, 0.05, 3.0]], "duration": 3.2})
+LOWX = dict(vco_2_low_freq="Low", vco_1_waveform="Saw", vcf_cutoff=1.0)
+for w in ("Sine", "Saw", "Rectangle"):
+    renders.append({"name": f"lowvco2-{w.lower()}",
+                    "params": p(**LOWX, source_mix=1.0, vco_2_waveform=w),
+                    "notes": [[60, 100, 0.05, 4.0]], "duration": 4.2})
+for note in (36, 60):
+    for x in (0.1, 0.25, 0.5, 0.75, 1.0):
+        renders.append({"name": f"xmodlow-n{note}-x{int(x*100):03d}",
+                        "params": p(**LOWX, source_mix=0.0, vco_2_waveform="Sine", vco_cross_modulation=x),
+                        "notes": [[note, 100, 0.05, 4.0]], "duration": 4.2})
+job("15-res-xmod", renders)
+
 print("jobs written to", OUT)

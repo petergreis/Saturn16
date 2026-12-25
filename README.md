@@ -51,7 +51,7 @@ open "build/Saturn16_artefacts/Release/Standalone/Saturn 16.app"
 | Section | What it does |
 | --- | --- |
 | VCO-1 | Triangle, saw, pulse, square · 16' / 8' / 4' / 2' · Cross Mod (exponential FM from VCO-2) |
-| VCO-2 | Sine, saw, pulse, noise · 16' / 8' / 4' / 2' · fine tune · low-frequency mode · hard sync to VCO-1 |
+| VCO-2 | Sine, saw, pulse, noise · 16' / 8' / 4' / 2' · fine tune · low-frequency mode (about 7.7 Hz at 8', off the keyboard) · hard sync to VCO-1 |
 | VCO modulator | LFO and ENV-1 to pitch, routed to VCO-1, VCO-2 or both · PWM from LFO, manual or ENV-1 |
 | Mixer | Crossfade between VCO-1 and VCO-2 |
 | HPF | Non-resonant high-pass filter |
@@ -79,6 +79,7 @@ open "build/Saturn16_artefacts/Release/Standalone/Saturn 16.app"
 
 - 12 factory patches, plus user patches you save from the panel
 - Patch library browser with search, rename and delete
+- Import of Jupiter-8 patch dumps (Encore JP8MK .syx)
 - MIDI learn for every panel control
 - Performances: whole-instrument snapshots saved as files
 - Patches appear as programs in your DAW; all settings are saved with your project
@@ -219,17 +220,26 @@ on) have no prefix; see `kGlobalParams` in `Source/Parameters.h`.
 
 | # | Item | Status |
 | --- | --- | --- |
-| 1 | 2× oversampling; refined IR3109 filter model | Done. Voicing against a real IR3109 still needs reference recordings |
+| 1 | 2× oversampling; refined IR3109 filter model | Done |
 | 2 | Arpeggiator with internal, host and MIDI clock | Done |
 | 3 | Rack-mount panel | Done |
 | 4 | Patch and performance memories | Done: factory and user patches, performance files, DAW programs |
 | 5 | Unison, portamento, velocity and aftertouch routing | Done |
 | 6 | Hardware bus protocol | Defined and tested in software; hardware return path still open |
 
+Also done:
+
+- **Voicing** against Arturia Jup-8 V with an automated measurement rig
+  ([`tools/voicing`](tools/voicing/README.md)): filter cutoff law, resonance, key follow,
+  envelopes, oscillator waveforms, cross mod and VCO-2 low-frequency mode. Self-oscillation pitch
+  is within 20 cents and the resonance peak within about 1.5 dB of the reference.
+- **Jupiter-8 patch import** from Encore JP8MK .syx dumps
+- **MIDI learn** for every panel control
+
 Next up:
 
-- Voice the filter and envelopes against recordings of a Jupiter-8 or MKS-80
 - Firmware for the master and voice cards, built on the same engine and protocol
+- Re-run the voicing jobs against a real Jupiter-8 or MKS-80 when one is available
 
 ## Notes
 

@@ -100,10 +100,10 @@ struct OnePole
 // Voiced against Arturia Jup-8 V measurements (tools/voicing):
 //  * resonance feedback always comes from stage 4; the 12 dB/oct mode only taps stage 2
 //    (both modes self-oscillate at the same pitch, as measured)
-//  * feedback gain k = 4.25 * res^1.15 (Jup-8 V fit: res 0.5 -> 1.6, 0.85 -> 3.4, 1.0 -> self-osc;
-//    the exponent is a little lower than the linear fit to make up for OTA saturation)
-//  * input gain rises with resonance by (1 + 0.3 k), so the passband drops about 5-7 dB
-//    at high resonance instead of the 12 dB a plain feedback loop would lose
+//  * feedback gain k = 4.5 * res^0.98, fitted to the resonance peak height with noise input
+//    (Jup-8 V: +12 dB at 0.5, +26 dB at 0.85, self-oscillation from about 0.9)
+//  * input gain rises with resonance by (1 + 0.13 k), so the passband drops about 7 dB at
+//    res 0.5 and 9-10 dB at high resonance, as measured
 // Each OTA stage saturates its input (tanh-like), giving smooth overdrive and bounded
 // self-oscillation. Run at 2x oversampling the one-sample feedback delay stays small.
 struct Ir3109Filter
@@ -113,12 +113,13 @@ struct Ir3109Filter
     float drive = 0.5f;       // OTA input drive: nearly linear at normal levels
     float fbDrive = 1.0f;     // feedback saturation: bounds self-oscillation
 
-    static float feedbackGain (float res) { return 4.25f * std::pow (clamp01 (res), 1.15f); }
+    static inline float kScale = 4.5f, kExp = 0.98f, comp = 0.13f;   // tuning (tools/voicing)
+    static float feedbackGain (float res) { return kScale * std::pow (clamp01 (res), kExp); }
 
     float process (float x, float g, float res, bool slope24)
     {
         const float k = feedbackGain (res);
-        const float in = x * (1.0f + 0.3f * k);
+        const float in = x * (1.0f + comp * k);
         const float fb = softClip (fbDrive * last) / fbDrive;
         const float u = softClip (drive * (in - k * fb)) / drive;
 
@@ -131,8 +132,9 @@ struct Ir3109Filter
     }
 
     // Cutoff knob law in octaves above 20 Hz (fitted to the Jup-8 V self-oscillation pitch:
-    // 0.3 -> 166 Hz, 0.5 -> 580 Hz, 0.8 -> 4.2 kHz; about 9.5 octaves over the knob).
-    static float knobOctaves (float knob) { return 1.351f * knob * knob + 7.798f * knob + 0.732f; }
+    // 0.3 -> 166 Hz, 0.5 -> 580 Hz, 0.8 -> 4.2 kHz; about 9.5 octaves over the knob; within
+    // 20 cents of it from 0.2 to 0.8).
+    static float knobOctaves (float knob) { return ((-2.1296f * knob + 5.2786f) * knob + 5.8801f) * knob + 0.8956f; }
 
     void reset() { for (auto& s : st) s.reset(); last = 0.0f; }
 };

@@ -113,6 +113,30 @@ int main (int argc, char** argv)
         Patch p = neutral(); p.vco2Wave = Vco2Wave::Sine; p.mix = 1.0f; p.vcfCutoff = 1.0f;
         render (out + "/vco2-sine.wav", p, 48, 0.05, 1.5, 1.7);
     }
+    // 15: resonance law and cross mod with VCO-2 in low frequency mode
+    for (int c : { 40, 60 })
+        for (int r : { 0, 20, 35, 50, 65, 75, 85, 92, 97 })
+        {
+            Patch p = neutral();
+            p.vco2Wave = Vco2Wave::Noise; p.mix = 1.0f;
+            p.vcfCutoff = (float) c / 100.0f; p.resonance = (float) r / 100.0f; p.slope24 = true;
+            char name[128];
+            std::snprintf (name, sizeof name, "%s/res-c%03d-r%03d.wav", out.c_str(), c, r);
+            render (name, p, 60, 0.05, 3.0, 3.2);
+        }
+    {
+        Patch p = neutral(); p.vco2Wave = Vco2Wave::Sine; p.vco2LowFreq = true; p.mix = 1.0f; p.vcfCutoff = 1.0f;
+        render (out + "/lowvco2-sine.wav", p, 60, 0.05, 4.0, 4.2);
+    }
+    for (int note : { 36, 60 })
+        for (int x : { 10, 25, 50, 75, 100 })
+        {
+            Patch p = neutral(); p.vco1Wave = Vco1Wave::Saw; p.vco2Wave = Vco2Wave::Sine; p.vco2LowFreq = true;
+            p.mix = 0.0f; p.vcfCutoff = 1.0f; p.crossMod = (float) x / 100.0f;
+            char name[128];
+            std::snprintf (name, sizeof name, "%s/xmodlow-n%d-x%03d.wav", out.c_str(), note, x);
+            render (name, p, note, 0.05, 4.0, 4.2);
+        }
     std::printf ("rendered to %s\n", out.c_str());
     return 0;
 }

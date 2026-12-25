@@ -219,10 +219,10 @@ bool PatchBrowser::isInterestedInFileDrag (const juce::StringArray& files)
 void PatchBrowser::filesDropped (const juce::StringArray& files, int, int)
 {
     dragOver = false;
-    juce::Array<juce::File> list;
+    juce::Array<juce::File> dropped;
     for (const auto& f : files)
-        if (f.endsWithIgnoreCase (".syx")) list.add (juce::File (f));
-    importFiles (list);
+        if (f.endsWithIgnoreCase (".syx")) dropped.add (juce::File (f));
+    importFiles (dropped);
 }
 
 void PatchBrowser::chooseImportFile()
