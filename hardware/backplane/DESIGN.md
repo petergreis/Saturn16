@@ -5,8 +5,8 @@ The backplane sits at the back of the card cage. It holds:
 - the power entry from the rack supply
 - the ribbon headers to the master board (behind the front panel) and the output board (at the rear panel)
 
-**Status:** the schematic is connected. A check compares it with the other three boards'
-netlists ([`hardware/common/check_interconnect.py`](../common/check_interconnect.py), run in CI). Nothing has been built yet.
+**Status:** the schematic passes KiCad's electrical rules check with no violations (KiCad 10.0.9).
+A check compares it with the other three boards' netlists ([`hardware/common/check_interconnect.py`](../common/check_interconnect.py), run in CI). Nothing has been built yet.
 
 ## Slots
 

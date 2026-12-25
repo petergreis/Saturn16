@@ -267,10 +267,11 @@ Also done:
   passes KiCad's rules check
 - **Output board schematic** (KiCad, rev A): part buses to six impedance-balanced outputs
   (Mix, Upper, Lower), noise source; bus converters checked in SPICE
-  ([hardware/output-board](hardware/output-board/README.md))
+  ([hardware/output-board](hardware/output-board/README.md)); passes KiCad's rules check
 - **Backplane schematic** (KiCad, rev A): eight voice-card slots and a service slot, power entry
   with resettable fuses, ribbons to the master and output boards. A check in CI compares all
-  four boards pin by pin ([hardware/backplane](hardware/backplane/README.md))
+  four boards pin by pin ([hardware/backplane](hardware/backplane/README.md)); passes KiCad's
+  rules check
 - **Hardware firmware** for the Teensy 4.1 master and the RP2350 voice cards: same engine and
   protocol as the plugin, 10 kHz CVs, autotune, SD patch bank, MIDI and USB MIDI.
   Builds for both boards in CI and runs as a full-system simulation

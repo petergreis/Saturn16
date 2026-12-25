@@ -4,7 +4,8 @@ The output board sits at the rear panel. It does two jobs:
 - turns the four part buses from the voice cards into the six audio outputs of the spec (Mix L/R, Upper L/R, Lower L/R)
 - makes the noise source that every voice's VCO-2 can select
 
-**Status:** the schematic is connected, and the bus converters' stability is checked in SPICE.
+**Status:** the schematic passes KiCad's electrical rules check with no violations (KiCad 10.0.9),
+and the bus converters' stability is checked in SPICE.
 Nothing has been built yet.
 
 ## Signal levels
