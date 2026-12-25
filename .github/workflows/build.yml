@@ -13,10 +13,13 @@ jobs:
         include:
           - name: macOS
             os: macos-latest
+            jobs: 4
           - name: Windows
             os: windows-latest
+            jobs: 4
           - name: Linux
             os: ubuntu-24.04
+            jobs: 2   # GCC LTO links of three JUCE targets at once run out of memory
     name: ${{ matrix.name }}
     runs-on: ${{ matrix.os }}
 
@@ -37,7 +40,7 @@ jobs:
         run: cmake -B build -DCMAKE_BUILD_TYPE=Release -DSATURN16_SNAPSHOT=ON
 
       - name: Build
-        run: cmake --build build --config Release --parallel
+        run: cmake --build build --config Release --parallel ${{ matrix.jobs }}
 
       - name: Tests
         shell: bash
