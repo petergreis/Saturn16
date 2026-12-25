@@ -109,9 +109,11 @@ lost even while core 1 is busy with a tick.
    fine tune, bend, vibrato, LFO and ENV-1 pitch mod, VCO-2 LOW FREQ), pulse width, mixer
    levels, cross mod depth, HPF and VCF cutoff (knob law, key follow, velocity, aftertouch,
    LFO, envelope), resonance and the two output VCAs (ENV-2, velocity, tremolo, pan).
-4. DAC codes through `CvMap.h`, then 12 DAC writes and the 6 switch outputs.
+4. DAC codes through `CvMap.h`, then 12 DAC writes; after both voices, the 24 switch bits are
+   shifted into three 74HC595s on the same SPI lines and latched.
 
-24 DAC writes of 32 bits at 25 MHz take about 31 µs per tick, a third of the tick.
+24 DAC writes of 24 bits plus 24 switch bits at 25 MHz take about 25 µs per tick, a quarter of
+the tick.
 
 **CV scaling contract** (to be met by the phase 2 circuit; see `firmware/core/CvMap.h`):
 
@@ -124,7 +126,8 @@ lost even while core 1 is busy with a tick.
 | Cross mod | | | At unity gain VCO-2 swings VCO-1 by ±3 octaves |
 
 **Switches per voice:** VCO-1 wave (2 bits) and VCO-2 wave (2 bits) to the DG409 address
-lines, hard sync, 24 dB slope.
+lines, hard sync, 24 dB slope, and the part the voice plays (its outputs go to the Upper or
+Lower bus). While tuning, both pulse widths are set to 50 %.
 
 ## Autotune
 
@@ -157,9 +160,10 @@ desktop platforms.
 
 ## Open points
 
-- **Phase 2 dependencies:** the CV scalings above, the DAC part (the setup word in `main.cpp` is
-  for the DAC8568), the pin assignments in both `board.h` files and the comparators that feed the
-  VCO square waves to the counters.
+- **Voice card hardware:** the schematic ([hardware/voice-card](../hardware/voice-card/README.md)) fixes
+  the DAC (AD5676R), the switch drive (3 × 74HC595), the card's pins and the CV scaling above; it
+  is provisional until one voice has been built and measured. The master's pins
+  (`firmware/master_teensy/src/board.h`) wait for the master board schematic.
 - **Filter calibration:** the VCF cutoff uses the nominal scale. A later version can tune each
   filter by measuring its self-oscillation, like the VCOs.
 - **Poly aftertouch** is handled on the master but has no bus message yet.

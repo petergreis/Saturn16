@@ -95,3 +95,35 @@ jobs:
             build-card/saturn16_card.uf2
             build-card/saturn16_card.elf
             ${{ runner.temp }}/teensy/saturn16_master.hex
+
+  hardware:
+    name: Hardware (voice card schematic checks)
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v6
+
+      - name: Install KiCad and ngspice
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends kicad kicad-symbols ngspice
+
+      - name: Regenerate the schematic and compare
+        run: |
+          cd hardware/voice-card
+          mkdir -p /tmp/regen
+          python3 generator/build.py /tmp/regen
+          for f in kicad/*.kicad_sch kicad/Saturn16.kicad_sym; do
+            diff -q "$f" "/tmp/regen/$(basename "$f")" || { echo "$f is out of date: run generator/build.py"; exit 1; }
+          done
+
+      - name: Connectivity checks
+        run: |
+          cd hardware/voice-card
+          kicad-cli sch export netlist --format kicadxml -o /tmp/net.xml kicad/saturn16_voicecard.kicad_sch
+          python3 generator/ercheck.py /tmp/net.xml kicad/flagged-nets.txt
+
+      - name: SPICE checks
+        run: |
+          cd hardware/voice-card/spice
+          ngspice -b hpf.cir | tee hpf.log
+          ngspice -b cv.cir | tee cv.log

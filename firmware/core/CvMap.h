@@ -10,10 +10,14 @@
 //                          real VCO response through a per-oscillator table.
 //   Pulse width            duty cycle 0..100 % over the full DAC range.
 //   VCAs (AS2164)          the AS2164 is exponential: -33 mV per dB. Code 0 = unity gain,
-//                          full scale = 100 dB attenuation (fully off). Used for VCO levels,
+//                          full scale = 100 dB attenuation (fully off): 0-5 V through 1k / 2.49k
+//                          (with the VC pin's own 10k) gives 0-3.33 V. Used for VCO levels,
 //                          cross mod depth, resonance and the two output VCAs.
 //   HPF / VCF cutoff       linear in octaves above 20 Hz, 0..11 octaves over the full range
-//                          (20 Hz .. 41 kHz), as the IR3109's exponential control input expects.
+//                          (0.4545 V per octave); op-amp summers on the card turn this into
+//                          the AS2164 HPF control (-0.437 V/V) and the AS3109 VC pin (-19 mV/oct).
+//
+// The values and their SPICE checks: hardware/voice-card/DESIGN.md.
 #pragma once
 
 #include <algorithm>

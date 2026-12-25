@@ -1,0 +1,24 @@
+{
+  "meta": {
+    "filename": "saturn16_voicecard.kicad_pro",
+    "version": 1
+  },
+  "sheets": [
+    [
+      "b98c8ecf-df2f-5bd9-a754-801ab61fb0f6",
+      "Power and backplane"
+    ],
+    [
+      "cf029a00-1e61-5cea-8fca-d8a4c547487f",
+      "Control"
+    ],
+    [
+      "7bc5a9b5-6f3c-5f14-9a22-77da1c8c862e",
+      "Voice 0"
+    ],
+    [
+      "49b188fe-8eba-517a-938f-14f20d305288",
+      "Voice 1"
+    ]
+  ]
+}

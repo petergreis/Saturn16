@@ -61,25 +61,38 @@ namespace
     uint8_t replyRing[kReplySize];
     volatile unsigned replyHead = 0, replyTail = 0;
 
-    // ---- DACs -----------------------------------------------------------------------------
-    void dacWord (unsigned chip, uint32_t word)
+    // ---- DACs (AD5676R) and switch shift registers (74HC595) on SPI1 ---------------------
+    // AD5676R frame: 24 bits, command 0011 = write and update DAC n, 4-bit address, 16-bit data.
+    // The internal 2.5 V reference is on from power-up and GAIN is strapped for 0-5 V.
+    void dacWrite (unsigned chip, unsigned channel, uint16_t code)
     {
-        const uint8_t b[4] = { (uint8_t) (word >> 24), (uint8_t) (word >> 16), (uint8_t) (word >> 8), (uint8_t) word };
+        const uint8_t b[3] = { (uint8_t) (0x30u | (channel & 7u)), (uint8_t) (code >> 8), (uint8_t) code };
         gpio_put (board::kDacCs[chip], 0);
-        spi_write_blocking (spi1, b, 4);
+        spi_write_blocking (spi1, b, 3);
         gpio_put (board::kDacCs[chip], 1);
+    }
+
+    // The 595s share SCK and MOSI with the DACs: they shift during DAC writes too, but only what
+    // is latched counts, so the switch bits are written last in each tick and then latched.
+    uint32_t switchWord = 0;
+    void switchesFlush()
+    {
+        const uint8_t b[3] = { (uint8_t) (switchWord >> 16), (uint8_t) (switchWord >> 8), (uint8_t) switchWord };
+        spi_write_blocking (spi1, b, 3);
+        gpio_put (board::kSwitchLatch, 1);
+        busy_wait_at_least_cycles (8);
+        gpio_put (board::kSwitchLatch, 0);
     }
 
     void dacInit()
     {
         spi_init (spi1, board::kDacBaud);
-        spi_set_format (spi1, 8, SPI_CPOL_0, SPI_CPHA_1, SPI_MSB_FIRST);   // DAC8568 latches on the falling edge
+        spi_set_format (spi1, 8, SPI_CPOL_0, SPI_CPHA_1, SPI_MSB_FIRST);   // AD5676R latches on the falling edge
         gpio_set_function (board::kDacSck, GPIO_FUNC_SPI);
         gpio_set_function (board::kDacTx,  GPIO_FUNC_SPI);
         for (unsigned cs : board::kDacCs) { gpio_init (cs); gpio_put (cs, 1); gpio_set_dir (cs, GPIO_OUT); }
-        // DAC8568: internal 2.5 V reference always on (static mode). Check against the
-        // datasheet revision used on the board; the AD5676 needs a different setup word.
-        for (unsigned chip = 0; chip < 3; ++chip) dacWord (chip, 0x08000001u);
+        gpio_init (board::kSwitchLatch); gpio_put (board::kSwitchLatch, 0); gpio_set_dir (board::kSwitchLatch, GPIO_OUT);
+        switchesFlush();   // a defined switch state straight after power-up
     }
 
     // ---- VCO period counters ----------------------------------------------------------------
@@ -106,14 +119,21 @@ namespace
 
         void writeDac (int chip, int channel, uint16_t code) override
         {
-            // Write input register n and update DAC n
-            dacWord ((unsigned) chip, (0x3u << 24) | ((uint32_t) channel << 20) | ((uint32_t) code << 4));
+            dacWrite ((unsigned) chip, (unsigned) channel, code);
         }
 
+        // VoiceCard bits: 0-1 VCO-1 wave, 2-3 VCO-2 wave, 4 sync, 5 slope 24 dB, 6 Lower part.
+        // Hardware bits per voice (12): 0-3 wave addresses, 4 sync, 5 slope 24, 6 slope 12,
+        // 7 route to Upper, 8 route to Lower, 9-11 spare. Voice 1 sits 12 bits higher.
         void setSwitches (int voice, uint8_t bits) override
         {
-            for (int b = 0; b < 6; ++b) gpio_put (board::kSwitchPins[voice][b], (bits >> b) & 1);
+            const bool slope24 = bits & 0x20, lower = bits & 0x40;
+            const uint32_t hw = (bits & 0x1Fu) | (slope24 ? 1u << 5 : 1u << 6) | (lower ? 1u << 8 : 1u << 7);
+            const unsigned shift = voice == 0 ? 0 : 12;
+            switchWord = (switchWord & ~(0xFFFu << shift)) | (hw << shift);
         }
+
+        void updateDacs() override { switchesFlush(); }
 
         void startMeasure (int osc, int periods) override
         {
@@ -200,7 +220,6 @@ namespace
 int main()
 {
     for (unsigned pin : board::kIdPins) { gpio_init (pin); gpio_set_dir (pin, GPIO_IN); gpio_pull_up (pin); }
-    for (auto& v : board::kSwitchPins) for (unsigned pin : v) { gpio_init (pin); gpio_set_dir (pin, GPIO_OUT); }
     gpio_init (board::kLed); gpio_set_dir (board::kLed, GPIO_OUT);
 
     uart_init (uart0, board::kReplyBaud);

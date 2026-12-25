@@ -1,0 +1,31 @@
+* Saturn 16 voice card: VCF cutoff CV chain and VCO pitch current
+.param vdac=0
+Vref nref 0 -10
+Vd dac 0 {vdac}
+* VCF: inverting summer, then 17.15k / 560R (tempco) divider into the AS3109 VC pin
+R1 dac sj 75k
+R2 nref sj 453k
+Rf sj vo 100k
+E1 vo 0 0 sj 1e6
+Rtop vo mid 16.9k
+Rt2 mid vc 250
+Rbot vc 0 560
+* VCO: DAC -> 1k -> 100n -> 34.8k -> pin 15 (virtual ground), offset 1.2M from -10 V
+Rp1 dac pf 1k
+Cp pf 0 100n
+Rp2 pf pin15 34.8k
+Roff nref pin15 1.2Meg
+Vpin pin15 0 0
+.control
+foreach v 0 0.4545 1.6545 2.5 3.636 5
+  alterparam vdac = $v
+  reset
+  op
+  let oct = $v / 0.4545
+  let vc_mv = v(vc) * 1000
+  let target_mv = -19 * (oct - 3.644)
+  let pitch_oct = i(Vpin) / 10u
+  print oct vc_mv target_mv pitch_oct
+end
+.endc
+.end

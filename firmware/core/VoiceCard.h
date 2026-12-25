@@ -13,7 +13,8 @@
 //   chip 2, ch 4-7: voice 1  (same)
 //
 // Switch bits per voice (setSwitches): bit 0-1 VCO-1 wave, bit 2-3 VCO-2 wave, bit 4 sync,
-// bit 5 24 dB slope (DG409 address lines and two single switches).
+// bit 5 24 dB slope, bit 6 voice plays the Lower part (routes its outputs to the Lower bus).
+// The board layer turns these into the switch drive it needs (see firmware/card_rp2350).
 #pragma once
 
 #include <array>

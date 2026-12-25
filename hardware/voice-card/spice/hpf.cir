@@ -1,0 +1,38 @@
+* Saturn 16 voice card: voltage-controlled HPF (AS2164 channel + integrator + summer)
+* AS2164 modelled as a current-in/current-out cell: Iout = g * Iin, g = 10^(-Vc/0.66)
+* Vdac from the firmware: 0.4545 V per octave above 20 Hz (0..11 octaves over 0..5 V)
+.param vdac=0
+Vref nref 0 -10
+Vd dac 0 {vdac}
+* Vc summer: Vc = -(43.7k/100k) Vdac - (43.7k/274k)(-10 V)
+R1 dac sj 100k
+R2 nref sj 274k
+Rf sj vc 43.7k
+E1 vc 0 0 sj 1e6
+* audio path
+Vin in 0 DC 0 AC 1
+* VCA input node (virtual ground at 0 V): Iin = (Vin + Vx)/30k
+Ra in vin_node 30k
+Rb x vin_node 30k
+Vsense vin_node 0 0
+* Iout = g * Iin into integrator summing node
+B1 0 isj I = I(Vsense) * pow(10, -V(vc)/0.66)
+C1 isj x 1n
+E2 x 0 0 isj 1e6
+* output summer: out = -(Vin + Vx)
+R3 in osj 30k
+R4 x osj 30k
+R5 osj out 30k
+E3 out 0 0 osj 1e6
+.control
+foreach v 0 0.909 1.818 2.727 3.636
+  alterparam vdac = $v
+  reset
+  ac dec 200 1 100k
+  meas ac f3db when vdb(out)=-3.0103 cross=1
+  let oct = $v / 0.4545
+  let target = 20 * 2^oct
+  print oct target f3db
+end
+.endc
+.end

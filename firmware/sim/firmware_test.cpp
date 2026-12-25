@@ -278,7 +278,12 @@ int main (int argc, char** argv)
         rig.run (20);
         auto g = rig.gates();
         CHECK (g.size() == 2);
-        if (g.size() == 2) CHECK (g[0] < 8 && g[1] >= 8);
+        if (g.size() == 2)
+        {
+            CHECK (g[0] < 8 && g[1] >= 8);
+            CHECK ((rig.cv (g[0]).switches & 0x40) == 0);      // Upper voice -> Upper bus
+            CHECK ((rig.cv (g[1]).switches & 0x40) != 0);      // Lower voice -> Lower bus
+        }
         rig.midi ({ 0x80, 48, 0 });
         rig.master.setGlobal (G::keyMode, 0.0f);
         rig.run (600);

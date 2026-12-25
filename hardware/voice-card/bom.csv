@@ -1,0 +1,363 @@
+Reference,Value,Footprint,Note
+A1,Pico 2,Saturn16:RaspberryPi_Pico_Socketed,"RP2350 module; GP0 reply, GP8/9/12 DAC CS, GP10/11 SPI1, GP13 latch, GP14/15/19/20 VCO counters, GP16-18 bus, GP26-28 slot id"
+C1,22u 25V,Capacitor_SMD:C_1210_3225Metric,
+C2,22u 25V,Capacitor_SMD:C_1210_3225Metric,
+C3,10u,Capacitor_SMD:C_1206_3216Metric,
+C4,330n,Capacitor_SMD:C_0805_2012Metric,regulator input
+C5,10u,Capacitor_SMD:C_1206_3216Metric,regulator output
+C6,1u,Capacitor_SMD:C_0805_2012Metric,
+C51,10u,Capacitor_SMD:C_1206_3216Metric,
+C52,100n,Capacitor_SMD:C_0805_2012Metric,
+C53,100n,Capacitor_SMD:C_0805_2012Metric,decoupling
+C54,10u,Capacitor_SMD:C_1206_3216Metric,
+C55,100n,Capacitor_SMD:C_0805_2012Metric,
+C56,100n,Capacitor_SMD:C_0805_2012Metric,
+C57,10u,Capacitor_SMD:C_1206_3216Metric,
+C58,100n,Capacitor_SMD:C_0805_2012Metric,
+C59,100n,Capacitor_SMD:C_0805_2012Metric,
+C60,10u,Capacitor_SMD:C_1206_3216Metric,
+C61,100n,Capacitor_SMD:C_0805_2012Metric,
+C62,100n,Capacitor_SMD:C_0805_2012Metric,
+C63,100n,Capacitor_SMD:C_0805_2012Metric,
+C64,100n,Capacitor_SMD:C_0805_2012Metric,
+C65,100n,Capacitor_SMD:C_0805_2012Metric,
+C101,100n,Capacitor_SMD:C_0805_2012Metric,"DAC smoothing, 1.6 kHz"
+C102,10n,Capacitor_SMD:C_0805_2012Metric,
+C103,10n,Capacitor_SMD:C_0805_2012Metric,
+C104,1n C0G,Capacitor_SMD:C_1206_3216Metric,"timing capacitor, low tempco"
+C105,1u,Capacitor_SMD:C_0805_2012Metric,soft-sync pin: holds the 1/3 Vcc trip point
+C106,10n,Capacitor_SMD:C_0805_2012Metric,
+C107,1u,Capacitor_SMD:C_0805_2012Metric,
+C108,1u,Capacitor_SMD:C_0805_2012Metric,"0-10 V saw, AC coupled"
+C109,1u,Capacitor_SMD:C_0805_2012Metric,"0-5 V triangle, AC coupled"
+C110,100n,Capacitor_SMD:C_0805_2012Metric,decoupling
+C111,100n,Capacitor_SMD:C_0805_2012Metric,"DAC smoothing, 1.6 kHz"
+C112,10n,Capacitor_SMD:C_0805_2012Metric,
+C113,10n,Capacitor_SMD:C_0805_2012Metric,
+C114,1n C0G,Capacitor_SMD:C_1206_3216Metric,"timing capacitor, low tempco"
+C115,1u,Capacitor_SMD:C_0805_2012Metric,soft-sync pin: holds the 1/3 Vcc trip point
+C116,10n,Capacitor_SMD:C_0805_2012Metric,
+C117,1u,Capacitor_SMD:C_0805_2012Metric,
+C118,1u,Capacitor_SMD:C_0805_2012Metric,"0-10 V saw, AC coupled"
+C119,1u,Capacitor_SMD:C_0805_2012Metric,"0-5 V triangle, AC coupled"
+C120,100n,Capacitor_SMD:C_0805_2012Metric,decoupling
+C121,1u,Capacitor_SMD:C_0805_2012Metric,
+C122,1n,Capacitor_SMD:C_0805_2012Metric,falling saw edge -> negative spike
+C123,100n,Capacitor_SMD:C_0805_2012Metric,decoupling
+C124,100n,Capacitor_SMD:C_0805_2012Metric,decoupling
+C125,100n,Capacitor_SMD:C_0805_2012Metric,decoupling
+C126,100n,Capacitor_SMD:C_0805_2012Metric,decoupling
+C127,100n,Capacitor_SMD:C_0805_2012Metric,decoupling
+C128,100n,Capacitor_SMD:C_0805_2012Metric,decoupling
+C129,100n,Capacitor_SMD:C_0805_2012Metric,
+C130,100n,Capacitor_SMD:C_0805_2012Metric,
+C131,100n,Capacitor_SMD:C_0805_2012Metric,
+C132,100n,Capacitor_SMD:C_0805_2012Metric,
+C133,100p,Capacitor_SMD:C_0805_2012Metric,
+C134,1n C0G,Capacitor_SMD:C_1206_3216Metric,
+C135,100n,Capacitor_SMD:C_0805_2012Metric,decoupling
+C136,100n,Capacitor_SMD:C_0805_2012Metric,decoupling
+C137,240p C0G,Capacitor_SMD:C_0805_2012Metric,
+C138,240p C0G,Capacitor_SMD:C_0805_2012Metric,
+C139,240p C0G,Capacitor_SMD:C_0805_2012Metric,
+C140,240p C0G,Capacitor_SMD:C_0805_2012Metric,
+C141,100n,Capacitor_SMD:C_0805_2012Metric,decoupling
+C142,100n,Capacitor_SMD:C_0805_2012Metric,decoupling
+C143,100n,Capacitor_SMD:C_0805_2012Metric,
+C144,100n,Capacitor_SMD:C_0805_2012Metric,
+C145,100n,Capacitor_SMD:C_0805_2012Metric,decoupling
+C146,100n,Capacitor_SMD:C_0805_2012Metric,decoupling
+C147,100n,Capacitor_SMD:C_0805_2012Metric,decoupling
+C148,100n,Capacitor_SMD:C_0805_2012Metric,decoupling
+C149,100n,Capacitor_SMD:C_0805_2012Metric,decoupling
+C150,100n,Capacitor_SMD:C_0805_2012Metric,decoupling
+C151,100n,Capacitor_SMD:C_0805_2012Metric,decoupling
+C152,100n,Capacitor_SMD:C_0805_2012Metric,decoupling
+C153,100n,Capacitor_SMD:C_0805_2012Metric,decoupling
+C154,100n,Capacitor_SMD:C_0805_2012Metric,decoupling
+C155,10u,Capacitor_SMD:C_1206_3216Metric,voice bulk
+C156,10u,Capacitor_SMD:C_1206_3216Metric,voice bulk
+C201,100n,Capacitor_SMD:C_0805_2012Metric,"DAC smoothing, 1.6 kHz"
+C202,10n,Capacitor_SMD:C_0805_2012Metric,
+C203,10n,Capacitor_SMD:C_0805_2012Metric,
+C204,1n C0G,Capacitor_SMD:C_1206_3216Metric,"timing capacitor, low tempco"
+C205,1u,Capacitor_SMD:C_0805_2012Metric,soft-sync pin: holds the 1/3 Vcc trip point
+C206,10n,Capacitor_SMD:C_0805_2012Metric,
+C207,1u,Capacitor_SMD:C_0805_2012Metric,
+C208,1u,Capacitor_SMD:C_0805_2012Metric,"0-10 V saw, AC coupled"
+C209,1u,Capacitor_SMD:C_0805_2012Metric,"0-5 V triangle, AC coupled"
+C210,100n,Capacitor_SMD:C_0805_2012Metric,decoupling
+C211,100n,Capacitor_SMD:C_0805_2012Metric,"DAC smoothing, 1.6 kHz"
+C212,10n,Capacitor_SMD:C_0805_2012Metric,
+C213,10n,Capacitor_SMD:C_0805_2012Metric,
+C214,1n C0G,Capacitor_SMD:C_1206_3216Metric,"timing capacitor, low tempco"
+C215,1u,Capacitor_SMD:C_0805_2012Metric,soft-sync pin: holds the 1/3 Vcc trip point
+C216,10n,Capacitor_SMD:C_0805_2012Metric,
+C217,1u,Capacitor_SMD:C_0805_2012Metric,
+C218,1u,Capacitor_SMD:C_0805_2012Metric,"0-10 V saw, AC coupled"
+C219,1u,Capacitor_SMD:C_0805_2012Metric,"0-5 V triangle, AC coupled"
+C220,100n,Capacitor_SMD:C_0805_2012Metric,decoupling
+C221,1u,Capacitor_SMD:C_0805_2012Metric,
+C222,1n,Capacitor_SMD:C_0805_2012Metric,falling saw edge -> negative spike
+C223,100n,Capacitor_SMD:C_0805_2012Metric,decoupling
+C224,100n,Capacitor_SMD:C_0805_2012Metric,decoupling
+C225,100n,Capacitor_SMD:C_0805_2012Metric,decoupling
+C226,100n,Capacitor_SMD:C_0805_2012Metric,decoupling
+C227,100n,Capacitor_SMD:C_0805_2012Metric,decoupling
+C228,100n,Capacitor_SMD:C_0805_2012Metric,decoupling
+C229,100n,Capacitor_SMD:C_0805_2012Metric,
+C230,100n,Capacitor_SMD:C_0805_2012Metric,
+C231,100n,Capacitor_SMD:C_0805_2012Metric,
+C232,100n,Capacitor_SMD:C_0805_2012Metric,
+C233,100p,Capacitor_SMD:C_0805_2012Metric,
+C234,1n C0G,Capacitor_SMD:C_1206_3216Metric,
+C235,100n,Capacitor_SMD:C_0805_2012Metric,decoupling
+C236,100n,Capacitor_SMD:C_0805_2012Metric,decoupling
+C237,240p C0G,Capacitor_SMD:C_0805_2012Metric,
+C238,240p C0G,Capacitor_SMD:C_0805_2012Metric,
+C239,240p C0G,Capacitor_SMD:C_0805_2012Metric,
+C240,240p C0G,Capacitor_SMD:C_0805_2012Metric,
+C241,100n,Capacitor_SMD:C_0805_2012Metric,decoupling
+C242,100n,Capacitor_SMD:C_0805_2012Metric,decoupling
+C243,100n,Capacitor_SMD:C_0805_2012Metric,
+C244,100n,Capacitor_SMD:C_0805_2012Metric,
+C245,100n,Capacitor_SMD:C_0805_2012Metric,decoupling
+C246,100n,Capacitor_SMD:C_0805_2012Metric,decoupling
+C247,100n,Capacitor_SMD:C_0805_2012Metric,decoupling
+C248,100n,Capacitor_SMD:C_0805_2012Metric,decoupling
+C249,100n,Capacitor_SMD:C_0805_2012Metric,decoupling
+C250,100n,Capacitor_SMD:C_0805_2012Metric,decoupling
+C251,100n,Capacitor_SMD:C_0805_2012Metric,decoupling
+C252,100n,Capacitor_SMD:C_0805_2012Metric,decoupling
+C253,100n,Capacitor_SMD:C_0805_2012Metric,decoupling
+C254,100n,Capacitor_SMD:C_0805_2012Metric,decoupling
+C255,10u,Capacitor_SMD:C_1206_3216Metric,voice bulk
+C256,10u,Capacitor_SMD:C_1206_3216Metric,voice bulk
+D1,SS14,Diode_SMD:D_SMA,keeps USB power off the +5 V rail
+D101,BAT54S,Package_TO_SOT_SMD:SOT-23,clamps the counter input to 0..3.3 V
+D102,BAT54S,Package_TO_SOT_SMD:SOT-23,clamps the counter input to 0..3.3 V
+D103,1N4148W,Diode_SMD:D_SOD-123,soft clip +
+D104,1N4148W,Diode_SMD:D_SOD-123,
+D105,1N4148W,Diode_SMD:D_SOD-123,soft clip -
+D106,1N4148W,Diode_SMD:D_SOD-123,
+D201,BAT54S,Package_TO_SOT_SMD:SOT-23,clamps the counter input to 0..3.3 V
+D202,BAT54S,Package_TO_SOT_SMD:SOT-23,clamps the counter input to 0..3.3 V
+D203,1N4148W,Diode_SMD:D_SOD-123,soft clip +
+D204,1N4148W,Diode_SMD:D_SOD-123,
+D205,1N4148W,Diode_SMD:D_SOD-123,soft clip -
+D206,1N4148W,Diode_SMD:D_SOD-123,
+J1,DIN41612 C 2x32 male,Connector_DIN:DIN41612_C_2x32_Male_Horizontal_THT,backplane connector
+R1,4.99k,Resistor_SMD:R_0805_2012Metric,1 mA bias
+R51,100,Resistor_SMD:R_0805_2012Metric,series termination
+R52,100,Resistor_SMD:R_0805_2012Metric,
+R53,100,Resistor_SMD:R_0805_2012Metric,this slot's chip select
+R54,10k,Resistor_SMD:R_0805_2012Metric,
+R55,10k,Resistor_SMD:R_0805_2012Metric,
+R56,10k,Resistor_SMD:R_0805_2012Metric,
+R101,820,Resistor_SMD:R_0805_2012Metric,VEE from -15 V; the on-chip 7.4 V zener sets about -6.5 V
+R102,5.6k 1%,Resistor_SMD:R_0805_2012Metric,RT: tempco reference current
+R103,18k 1%,Resistor_SMD:R_0805_2012Metric,RZ fixed part
+R104,1.5k 0.1%,Resistor_SMD:R_0805_2012Metric,RS: 1 V/oct scale at 100k
+R105,1k,Resistor_SMD:R_0805_2012Metric,DAC smoothing
+R106,34.8k 0.1%,Resistor_SMD:R_0805_2012Metric,with the 1k: 35.8k = 0.357 V/oct
+R107,1.2M,Resistor_SMD:R_0805_2012Metric,offset: code 0 = about 2 Hz
+R108,470,Resistor_SMD:R_0805_2012Metric,summing node stability
+R109,1.5M,Resistor_SMD:R_0805_2012Metric,reference current 10 uA
+R110,470,Resistor_SMD:R_0805_2012Metric,
+R111,1k,Resistor_SMD:R_0805_2012Metric,0-5 V = 0-100 % duty
+R112,47k,Resistor_SMD:R_0805_2012Metric,pulse output is an open emitter
+R113,47k,Resistor_SMD:R_0805_2012Metric,to the RP2350 period counter
+R114,37.4k,Resistor_SMD:R_0805_2012Metric,13.7 V pulse -> 10 Vpp
+R115,100k,Resistor_SMD:R_0805_2012Metric,
+R116,100k,Resistor_SMD:R_0805_2012Metric,
+R117,100k,Resistor_SMD:R_0805_2012Metric,
+R118,820,Resistor_SMD:R_0805_2012Metric,VEE from -15 V; the on-chip 7.4 V zener sets about -6.5 V
+R119,5.6k 1%,Resistor_SMD:R_0805_2012Metric,RT: tempco reference current
+R120,18k 1%,Resistor_SMD:R_0805_2012Metric,RZ fixed part
+R121,1.5k 0.1%,Resistor_SMD:R_0805_2012Metric,RS: 1 V/oct scale at 100k
+R122,1k,Resistor_SMD:R_0805_2012Metric,DAC smoothing
+R123,34.8k 0.1%,Resistor_SMD:R_0805_2012Metric,with the 1k: 35.8k = 0.357 V/oct
+R124,1.2M,Resistor_SMD:R_0805_2012Metric,offset: code 0 = about 2 Hz
+R125,470,Resistor_SMD:R_0805_2012Metric,summing node stability
+R126,1.5M,Resistor_SMD:R_0805_2012Metric,reference current 10 uA
+R127,470,Resistor_SMD:R_0805_2012Metric,
+R128,1k,Resistor_SMD:R_0805_2012Metric,0-5 V = 0-100 % duty
+R129,47k,Resistor_SMD:R_0805_2012Metric,pulse output is an open emitter
+R130,47k,Resistor_SMD:R_0805_2012Metric,to the RP2350 period counter
+R131,37.4k,Resistor_SMD:R_0805_2012Metric,13.7 V pulse -> 10 Vpp
+R132,100k,Resistor_SMD:R_0805_2012Metric,
+R133,100k,Resistor_SMD:R_0805_2012Metric,
+R134,100k,Resistor_SMD:R_0805_2012Metric,
+R135,10k,Resistor_SMD:R_0805_2012Metric,
+R136,10k,Resistor_SMD:R_0805_2012Metric,
+R137,10k,Resistor_SMD:R_0805_2012Metric,
+R138,30k,Resistor_SMD:R_0805_2012Metric,gain 4
+R139,10k,Resistor_SMD:R_0805_2012Metric,
+R140,100k,Resistor_SMD:R_0805_2012Metric,
+R141,30k,Resistor_SMD:R_0805_2012Metric,VCO-1 level
+R142,30k,Resistor_SMD:R_0805_2012Metric,VCO-2 level
+R143,165k,Resistor_SMD:R_0805_2012Metric,cross mod: +-5 V -> +-30 uA = +-3 oct at unity
+R144,15k,Resistor_SMD:R_0805_2012Metric,resonance: k = 68k/15k = 4.5 at unity
+R145,1k,Resistor_SMD:R_0805_2012Metric,
+R146,2.49k,Resistor_SMD:R_0805_2012Metric,with the VC pin's 10k: ratio 0.666
+R147,1k,Resistor_SMD:R_0805_2012Metric,
+R148,2.49k,Resistor_SMD:R_0805_2012Metric,with the VC pin's 10k: ratio 0.666
+R149,1k,Resistor_SMD:R_0805_2012Metric,
+R150,2.49k,Resistor_SMD:R_0805_2012Metric,with the VC pin's 10k: ratio 0.666
+R151,1k,Resistor_SMD:R_0805_2012Metric,
+R152,2.49k,Resistor_SMD:R_0805_2012Metric,with the VC pin's 10k: ratio 0.666
+R153,30k,Resistor_SMD:R_0805_2012Metric,
+R154,30k,Resistor_SMD:R_0805_2012Metric,
+R155,30k,Resistor_SMD:R_0805_2012Metric,
+R156,30k,Resistor_SMD:R_0805_2012Metric,
+R157,30k,Resistor_SMD:R_0805_2012Metric,
+R158,30k,Resistor_SMD:R_0805_2012Metric,
+R159,100k 0.1%,Resistor_SMD:R_0805_2012Metric,
+R160,274k 0.1%,Resistor_SMD:R_0805_2012Metric,
+R161,43.7k 0.1%,Resistor_SMD:R_0805_2012Metric,
+R162,100k,Resistor_SMD:R_0805_2012Metric,input level (sets the drive)
+R163,68k 1%,Resistor_SMD:R_0805_2012Metric,
+R164,68k 1%,Resistor_SMD:R_0805_2012Metric,
+R165,68k 1%,Resistor_SMD:R_0805_2012Metric,
+R166,68k 1%,Resistor_SMD:R_0805_2012Metric,
+R167,68k 1%,Resistor_SMD:R_0805_2012Metric,
+R168,68k 1%,Resistor_SMD:R_0805_2012Metric,
+R169,68k 1%,Resistor_SMD:R_0805_2012Metric,
+R170,10k,Resistor_SMD:R_0805_2012Metric,
+R171,10k,Resistor_SMD:R_0805_2012Metric,
+R172,75k 0.1%,Resistor_SMD:R_0805_2012Metric,-0.606 V/oct
+R173,453k 0.1%,Resistor_SMD:R_0805_2012Metric,offset: 0 V at 3.64 oct (250 Hz)
+R174,100k 0.1%,Resistor_SMD:R_0805_2012Metric,
+R175,16.9k 1%,Resistor_SMD:R_0805_2012Metric,divider to about 19 mV/oct
+R176,560 +3300ppm/K,Resistor_THT:R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal,tempco resistor: tracks the 3109's PTAT law
+R177,100k,Resistor_SMD:R_0805_2012Metric,holds the node while switching
+R178,33k,Resistor_SMD:R_0805_2012Metric,+-3.4 V -> +-100 uA
+R179,33k,Resistor_SMD:R_0805_2012Metric,
+R180,1k,Resistor_SMD:R_0805_2012Metric,
+R181,2.49k,Resistor_SMD:R_0805_2012Metric,
+R182,1k,Resistor_SMD:R_0805_2012Metric,
+R183,2.49k,Resistor_SMD:R_0805_2012Metric,
+R201,820,Resistor_SMD:R_0805_2012Metric,VEE from -15 V; the on-chip 7.4 V zener sets about -6.5 V
+R202,5.6k 1%,Resistor_SMD:R_0805_2012Metric,RT: tempco reference current
+R203,18k 1%,Resistor_SMD:R_0805_2012Metric,RZ fixed part
+R204,1.5k 0.1%,Resistor_SMD:R_0805_2012Metric,RS: 1 V/oct scale at 100k
+R205,1k,Resistor_SMD:R_0805_2012Metric,DAC smoothing
+R206,34.8k 0.1%,Resistor_SMD:R_0805_2012Metric,with the 1k: 35.8k = 0.357 V/oct
+R207,1.2M,Resistor_SMD:R_0805_2012Metric,offset: code 0 = about 2 Hz
+R208,470,Resistor_SMD:R_0805_2012Metric,summing node stability
+R209,1.5M,Resistor_SMD:R_0805_2012Metric,reference current 10 uA
+R210,470,Resistor_SMD:R_0805_2012Metric,
+R211,1k,Resistor_SMD:R_0805_2012Metric,0-5 V = 0-100 % duty
+R212,47k,Resistor_SMD:R_0805_2012Metric,pulse output is an open emitter
+R213,47k,Resistor_SMD:R_0805_2012Metric,to the RP2350 period counter
+R214,37.4k,Resistor_SMD:R_0805_2012Metric,13.7 V pulse -> 10 Vpp
+R215,100k,Resistor_SMD:R_0805_2012Metric,
+R216,100k,Resistor_SMD:R_0805_2012Metric,
+R217,100k,Resistor_SMD:R_0805_2012Metric,
+R218,820,Resistor_SMD:R_0805_2012Metric,VEE from -15 V; the on-chip 7.4 V zener sets about -6.5 V
+R219,5.6k 1%,Resistor_SMD:R_0805_2012Metric,RT: tempco reference current
+R220,18k 1%,Resistor_SMD:R_0805_2012Metric,RZ fixed part
+R221,1.5k 0.1%,Resistor_SMD:R_0805_2012Metric,RS: 1 V/oct scale at 100k
+R222,1k,Resistor_SMD:R_0805_2012Metric,DAC smoothing
+R223,34.8k 0.1%,Resistor_SMD:R_0805_2012Metric,with the 1k: 35.8k = 0.357 V/oct
+R224,1.2M,Resistor_SMD:R_0805_2012Metric,offset: code 0 = about 2 Hz
+R225,470,Resistor_SMD:R_0805_2012Metric,summing node stability
+R226,1.5M,Resistor_SMD:R_0805_2012Metric,reference current 10 uA
+R227,470,Resistor_SMD:R_0805_2012Metric,
+R228,1k,Resistor_SMD:R_0805_2012Metric,0-5 V = 0-100 % duty
+R229,47k,Resistor_SMD:R_0805_2012Metric,pulse output is an open emitter
+R230,47k,Resistor_SMD:R_0805_2012Metric,to the RP2350 period counter
+R231,37.4k,Resistor_SMD:R_0805_2012Metric,13.7 V pulse -> 10 Vpp
+R232,100k,Resistor_SMD:R_0805_2012Metric,
+R233,100k,Resistor_SMD:R_0805_2012Metric,
+R234,100k,Resistor_SMD:R_0805_2012Metric,
+R235,10k,Resistor_SMD:R_0805_2012Metric,
+R236,10k,Resistor_SMD:R_0805_2012Metric,
+R237,10k,Resistor_SMD:R_0805_2012Metric,
+R238,30k,Resistor_SMD:R_0805_2012Metric,gain 4
+R239,10k,Resistor_SMD:R_0805_2012Metric,
+R240,100k,Resistor_SMD:R_0805_2012Metric,
+R241,30k,Resistor_SMD:R_0805_2012Metric,VCO-1 level
+R242,30k,Resistor_SMD:R_0805_2012Metric,VCO-2 level
+R243,165k,Resistor_SMD:R_0805_2012Metric,cross mod: +-5 V -> +-30 uA = +-3 oct at unity
+R244,15k,Resistor_SMD:R_0805_2012Metric,resonance: k = 68k/15k = 4.5 at unity
+R245,1k,Resistor_SMD:R_0805_2012Metric,
+R246,2.49k,Resistor_SMD:R_0805_2012Metric,with the VC pin's 10k: ratio 0.666
+R247,1k,Resistor_SMD:R_0805_2012Metric,
+R248,2.49k,Resistor_SMD:R_0805_2012Metric,with the VC pin's 10k: ratio 0.666
+R249,1k,Resistor_SMD:R_0805_2012Metric,
+R250,2.49k,Resistor_SMD:R_0805_2012Metric,with the VC pin's 10k: ratio 0.666
+R251,1k,Resistor_SMD:R_0805_2012Metric,
+R252,2.49k,Resistor_SMD:R_0805_2012Metric,with the VC pin's 10k: ratio 0.666
+R253,30k,Resistor_SMD:R_0805_2012Metric,
+R254,30k,Resistor_SMD:R_0805_2012Metric,
+R255,30k,Resistor_SMD:R_0805_2012Metric,
+R256,30k,Resistor_SMD:R_0805_2012Metric,
+R257,30k,Resistor_SMD:R_0805_2012Metric,
+R258,30k,Resistor_SMD:R_0805_2012Metric,
+R259,100k 0.1%,Resistor_SMD:R_0805_2012Metric,
+R260,274k 0.1%,Resistor_SMD:R_0805_2012Metric,
+R261,43.7k 0.1%,Resistor_SMD:R_0805_2012Metric,
+R262,100k,Resistor_SMD:R_0805_2012Metric,input level (sets the drive)
+R263,68k 1%,Resistor_SMD:R_0805_2012Metric,
+R264,68k 1%,Resistor_SMD:R_0805_2012Metric,
+R265,68k 1%,Resistor_SMD:R_0805_2012Metric,
+R266,68k 1%,Resistor_SMD:R_0805_2012Metric,
+R267,68k 1%,Resistor_SMD:R_0805_2012Metric,
+R268,68k 1%,Resistor_SMD:R_0805_2012Metric,
+R269,68k 1%,Resistor_SMD:R_0805_2012Metric,
+R270,10k,Resistor_SMD:R_0805_2012Metric,
+R271,10k,Resistor_SMD:R_0805_2012Metric,
+R272,75k 0.1%,Resistor_SMD:R_0805_2012Metric,-0.606 V/oct
+R273,453k 0.1%,Resistor_SMD:R_0805_2012Metric,offset: 0 V at 3.64 oct (250 Hz)
+R274,100k 0.1%,Resistor_SMD:R_0805_2012Metric,
+R275,16.9k 1%,Resistor_SMD:R_0805_2012Metric,divider to about 19 mV/oct
+R276,560 +3300ppm/K,Resistor_THT:R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal,tempco resistor: tracks the 3109's PTAT law
+R277,100k,Resistor_SMD:R_0805_2012Metric,holds the node while switching
+R278,33k,Resistor_SMD:R_0805_2012Metric,+-3.4 V -> +-100 uA
+R279,33k,Resistor_SMD:R_0805_2012Metric,
+R280,1k,Resistor_SMD:R_0805_2012Metric,
+R281,2.49k,Resistor_SMD:R_0805_2012Metric,
+R282,1k,Resistor_SMD:R_0805_2012Metric,
+R283,2.49k,Resistor_SMD:R_0805_2012Metric,
+RV101,10k,Potentiometer_THT:Potentiometer_Bourns_3296W_Vertical,RZ trim: tempco null (Alfa tuning note)
+RV102,500,Potentiometer_THT:Potentiometer_Bourns_3296W_Vertical,RS trim (autotune absorbs the rest)
+RV103,10k,Potentiometer_THT:Potentiometer_Bourns_3296W_Vertical,RZ trim: tempco null (Alfa tuning note)
+RV104,500,Potentiometer_THT:Potentiometer_Bourns_3296W_Vertical,RS trim (autotune absorbs the rest)
+RV105,500,Potentiometer_THT:Potentiometer_Bourns_3296W_Vertical,filter scale trim
+RV201,10k,Potentiometer_THT:Potentiometer_Bourns_3296W_Vertical,RZ trim: tempco null (Alfa tuning note)
+RV202,500,Potentiometer_THT:Potentiometer_Bourns_3296W_Vertical,RS trim (autotune absorbs the rest)
+RV203,10k,Potentiometer_THT:Potentiometer_Bourns_3296W_Vertical,RZ trim: tempco null (Alfa tuning note)
+RV204,500,Potentiometer_THT:Potentiometer_Bourns_3296W_Vertical,RS trim (autotune absorbs the rest)
+RV205,500,Potentiometer_THT:Potentiometer_Bourns_3296W_Vertical,filter scale trim
+U1,L78M05,Package_TO_SOT_SMD:TO-252-2,+5VA from +15 V (about 30 mA)
+U2,LM4040-10,Package_TO_SOT_SMD:SOT-23,shunt reference
+U51,74LVC1G07,Package_TO_SOT_SMD:SOT-23-5,open-drain reply driver
+U52,AD5676R,Package_SO:TSSOP-20_4.4x6.5mm_P0.65mm,voice 0 CVs
+U53,AD5676R,Package_SO:TSSOP-20_4.4x6.5mm_P0.65mm,voice 1 CVs
+U54,AD5676R,Package_SO:TSSOP-20_4.4x6.5mm_P0.65mm,"filter, resonance, output CVs"
+U55,74HC595,Package_SO:SOIC-16_3.9x9.9mm_P1.27mm,switch bits 0-7
+U56,74HC595,Package_SO:SOIC-16_3.9x9.9mm_P1.27mm,switch bits 8-15
+U57,74HC595,Package_SO:SOIC-16_3.9x9.9mm_P1.27mm,switch bits 16-23
+U101,TL074,Package_SO:SOIC-14_3.9x8.7mm_P1.27mm,"triangle x2, sine, mixer, HPF integrator"
+U102,TL074,Package_SO:SOIC-14_3.9x8.7mm_P1.27mm,"HPF summer, resonance inverter, HPF CV, VCF CV"
+U103,AS3340,Package_SO:SOIC-16_3.9x9.9mm_P1.27mm,VCO-1
+U104,AS3340,Package_SO:SOIC-16_3.9x9.9mm_P1.27mm,VCO-2
+U105,DG409,Package_SO:SOIC-16_3.9x9.9mm_P1.27mm,VCO-1 wave select
+U106,DG409,Package_SO:SOIC-16_3.9x9.9mm_P1.27mm,VCO-2 wave select
+U107,AS2164,Package_SO:SOIC-16_3.9x9.9mm_P1.27mm,levels / cross mod / resonance
+U108,AS2164,Package_SO:SOIC-16_3.9x9.9mm_P1.27mm,"HPF / output VCAs L, R"
+U109,AS3109,Package_SO:SOIC-16_3.9x9.9mm_P1.27mm,4-pole low-pass filter
+U110,DG412,Package_SO:SOIC-16_3.9x9.9mm_P1.27mm,"slope 24/12 dB, sync on/off"
+U111,DG412,Package_SO:SOIC-16_3.9x9.9mm_P1.27mm,part routing
+U201,TL074,Package_SO:SOIC-14_3.9x8.7mm_P1.27mm,"triangle x2, sine, mixer, HPF integrator"
+U202,TL074,Package_SO:SOIC-14_3.9x8.7mm_P1.27mm,"HPF summer, resonance inverter, HPF CV, VCF CV"
+U203,AS3340,Package_SO:SOIC-16_3.9x9.9mm_P1.27mm,VCO-1
+U204,AS3340,Package_SO:SOIC-16_3.9x9.9mm_P1.27mm,VCO-2
+U205,DG409,Package_SO:SOIC-16_3.9x9.9mm_P1.27mm,VCO-1 wave select
+U206,DG409,Package_SO:SOIC-16_3.9x9.9mm_P1.27mm,VCO-2 wave select
+U207,AS2164,Package_SO:SOIC-16_3.9x9.9mm_P1.27mm,levels / cross mod / resonance
+U208,AS2164,Package_SO:SOIC-16_3.9x9.9mm_P1.27mm,"HPF / output VCAs L, R"
+U209,AS3109,Package_SO:SOIC-16_3.9x9.9mm_P1.27mm,4-pole low-pass filter
+U210,DG412,Package_SO:SOIC-16_3.9x9.9mm_P1.27mm,"slope 24/12 dB, sync on/off"
+U211,DG412,Package_SO:SOIC-16_3.9x9.9mm_P1.27mm,part routing

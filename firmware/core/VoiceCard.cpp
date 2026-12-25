@@ -213,7 +213,7 @@ void VoiceCard::computeVoice (int vi, float dt)
     out.vcaR = amp * v.panR;
 
     out.switches = (uint8_t) (((int) p.vco1Wave & 3) | (((int) p.vco2Wave & 3) << 2)
-                              | (p.sync ? 0x10 : 0) | (p.slope24 ? 0x20 : 0));
+                              | (p.sync ? 0x10 : 0) | (p.slope24 ? 0x20 : 0) | (v.part == 1 ? 0x40 : 0));
 }
 
 void VoiceCard::writeVoice (int v)
@@ -228,8 +228,9 @@ void VoiceCard::writeVoice (int v)
         const uint16_t code = tune.running() ? tune.code (osc) : cal.pitch[osc].codeFor (c.pitch[o]);
         hal.writeDac (chip, Pitch1 + o, code);
     }
-    hal.writeDac (chip, Pw1,    dutyCode (c.duty[0]));
-    hal.writeDac (chip, Pw2,    dutyCode (c.duty[1]));
+    // While tuning, both pulse outputs run at 50 % so the period counters see clean edges.
+    hal.writeDac (chip, Pw1,    dutyCode (tune.running() ? 0.5f : c.duty[0]));
+    hal.writeDac (chip, Pw2,    dutyCode (tune.running() ? 0.5f : c.duty[1]));
     hal.writeDac (chip, Level1, vcaCode (c.level[0]));
     hal.writeDac (chip, Level2, vcaCode (c.level[1]));
     hal.writeDac (chip, XMod,   vcaCode (tune.running() ? 0.0f : c.xmod));
