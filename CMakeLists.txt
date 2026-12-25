@@ -27,6 +27,8 @@ if(SATURN16_BUILD_TESTS)
     target_link_libraries(render_test PRIVATE saturn_engine)
     add_executable(protocol_test tests/protocol_test.cpp)
     target_link_libraries(protocol_test PRIVATE saturn_engine)
+    add_executable(saturn_render tools/voicing/saturn_render.cpp)
+    target_link_libraries(saturn_render PRIVATE saturn_engine)
 endif()
 
 if(NOT SATURN16_BUILD_PLUGIN)

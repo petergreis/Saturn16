@@ -65,8 +65,20 @@ struct OscCore
         return v;
     }
 
-    float triangle() const       { return 1.0f - 4.0f * std::fabs (phase - 0.5f); }
-    float sine() const           { return std::sin (2.0f * kPi * phase); }
+    // Triangle with the slight even-harmonic asymmetry of an analog core
+    // (2nd harmonic about -23 dB, as measured on the Jup-8 V).
+    float triangle() const
+    {
+        return 1.0f - 4.0f * std::fabs (phase - 0.5f) + 0.058f * std::sin (4.0f * kPi * phase);
+    }
+
+    // Sine shaped from the triangle: lower level (0.84) with 2nd/3rd harmonics at about
+    // -34 / -30 dB, as measured.
+    float sine() const
+    {
+        const float w = 2.0f * kPi * phase;
+        return 0.84f * (std::sin (w) + 0.020f * std::sin (2.0f * w) + 0.022f * std::sin (3.0f * w));
+    }
 };
 
 // Zero-delay-feedback one-pole stage (lowpass output, highpass = input - lowpass).
@@ -85,39 +97,42 @@ struct OnePole
 };
 
 // IR3109-style filter: four cascaded OTA one-pole stages with global resonance feedback.
-// Each OTA stage saturates its input (tanh-like), which gives the Roland filter its smooth
-// overdrive and keeps self-oscillation bounded. 12 dB/oct is taken from stage 2 and
-// 24 dB/oct from stage 4, as on the Jupiter-8.
-// The feedback uses the previous output sample; run at 2x oversampling that delay is small
-// enough for stable, well-tuned resonance up to about 0.45 of the oversampled Nyquist.
-// Voicing against a real IR3109/AS3109 is still to do (needs reference recordings).
+// Voiced against Arturia Jup-8 V measurements (tools/voicing):
+//  * resonance feedback always comes from stage 4; the 12 dB/oct mode only taps stage 2
+//    (both modes self-oscillate at the same pitch, as measured)
+//  * feedback gain k = 4.25 * res^1.15 (Jup-8 V fit: res 0.5 -> 1.6, 0.85 -> 3.4, 1.0 -> self-osc;
+//    the exponent is a little lower than the linear fit to make up for OTA saturation)
+//  * input gain rises with resonance by (1 + 0.3 k), so the passband drops about 5-7 dB
+//    at high resonance instead of the 12 dB a plain feedback loop would lose
+// Each OTA stage saturates its input (tanh-like), giving smooth overdrive and bounded
+// self-oscillation. Run at 2x oversampling the one-sample feedback delay stays small.
 struct Ir3109Filter
 {
     OnePole st[4];
-    float last = 0.0f;
-    float drive = 1.4f;       // OTA input drive
+    float last = 0.0f;        // stage-4 output (feedback source)
+    float drive = 0.5f;       // OTA input drive: nearly linear at normal levels
+    float fbDrive = 1.0f;     // feedback saturation: bounds self-oscillation
+
+    static float feedbackGain (float res) { return 4.25f * std::pow (clamp01 (res), 1.15f); }
 
     float process (float x, float g, float res, bool slope24)
     {
-        // Resonance: 4-pole needs k ~= 4 to oscillate, 2-pole tap needs less.
-        const float k = slope24 ? res * 4.3f : res * 2.1f;
-
-        // Compensate the bass loss that resonance feedback causes (like the JP-8's
-        // resonance-dependent input gain), so turning up resonance doesn't thin the sound.
-        const float in = x * (1.0f + 0.45f * k);
-        float u = softClip (drive * (in - k * last)) / drive;
+        const float k = feedbackGain (res);
+        const float in = x * (1.0f + 0.3f * k);
+        const float fb = softClip (fbDrive * last) / fbDrive;
+        const float u = softClip (drive * (in - k * fb)) / drive;
 
         const float y1 = st[0].process (u, g);
         const float y2 = st[1].process (softClip (drive * y1) / drive, g);
-        float out = y2;
-        if (slope24)
-        {
-            const float y3 = st[2].process (softClip (drive * y2) / drive, g);
-            out = st[3].process (y3, g);
-        }
-        last = out;
-        return out;
+        const float y3 = st[2].process (softClip (drive * y2) / drive, g);
+        const float y4 = st[3].process (y3, g);
+        last = y4;
+        return slope24 ? y4 : y2;
     }
+
+    // Cutoff knob law in octaves above 20 Hz (fitted to the Jup-8 V self-oscillation pitch:
+    // 0.3 -> 166 Hz, 0.5 -> 580 Hz, 0.8 -> 4.2 kHz; about 9.5 octaves over the knob).
+    static float knobOctaves (float knob) { return 1.351f * knob * knob + 7.798f * knob + 0.732f; }
 
     void reset() { for (auto& s : st) s.reset(); last = 0.0f; }
 };
@@ -169,22 +184,26 @@ private:
     int pos = 0;
 };
 
-// Analog-style ADSR: RC-shaped curves, like the Jupiter's envelope chips.
+// Analog-style ADSR, voiced against Jup-8 V measurements:
+//  * attack: RC charge aimed at 1.5x the peak, reaching the peak at the set time
+//  * decay: exponential towards the sustain level, time constant = set time / 8.7
+//  * release: exponential towards zero, time constant = set time / 5.6
 struct Envelope
 {
     enum class Stage { Idle, Attack, Decay, Sustain, Release };
     Stage stage = Stage::Idle;
     float value = 0.0f;
 
+    static constexpr float kAttackTarget = 1.5f;
+
     void gateOn()  { stage = Stage::Attack; }
     void gateOff() { if (stage != Stage::Idle) stage = Stage::Release; }
     void reset()   { stage = Stage::Idle; value = 0.0f; }
     bool active() const { return stage != Stage::Idle; }
 
-    static float coef (float seconds, float sampleRate)
+    static float coefForTau (float tauSeconds, float sampleRate)
     {
-        seconds = std::max (0.0005f, seconds);
-        return 1.0f - std::exp (-1.0f / (seconds * sampleRate * 0.3f));
+        return 1.0f - std::exp (-1.0f / (std::max (1.0e-5f, tauSeconds) * sampleRate));
     }
 
     float process (float a, float d, float s, float r, float sampleRate)
@@ -192,18 +211,19 @@ struct Envelope
         switch (stage)
         {
             case Stage::Attack:
-                value += (1.3f - value) * coef (a, sampleRate); // overshoot target like an RC attack
+                // time to go from 0 to 1 when aiming at 1.5 is tau * ln(3)
+                value += (kAttackTarget - value) * coefForTau (std::max (0.0005f, a) / 1.0986f, sampleRate);
                 if (value >= 1.0f) { value = 1.0f; stage = Stage::Decay; }
                 break;
             case Stage::Decay:
-                value += (s - value) * coef (d, sampleRate);
+                value += (s - value) * coefForTau (std::max (0.001f, d) / 8.7f, sampleRate);
                 if (std::fabs (value - s) < 1.0e-4f) stage = Stage::Sustain;
                 break;
             case Stage::Sustain:
                 value = s;
                 break;
             case Stage::Release:
-                value += (0.0f - value) * coef (r, sampleRate);
+                value += (0.0f - value) * coefForTau (std::max (0.001f, r) / 5.6f, sampleRate);
                 if (value < 1.0e-5f) { value = 0.0f; stage = Stage::Idle; }
                 break;
             case Stage::Idle:

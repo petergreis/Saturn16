@@ -129,7 +129,7 @@ void Voice::render (float* left, float* right, int numSamples,
     const float pressureGain = 1.0f + 0.6f * ex.atToVca * pressure;
 
     // Filter cutoff offset that is fixed for the block (in octaves)
-    const float cutoffBase = p.vcfCutoff * 10.0f
+    const float cutoffBase = Ir3109Filter::knobOctaves (p.vcfCutoff)
                            + p.keyFollow * (pitchNote - 60.0f) / 12.0f
                            + ex.velToVcf * velocity * 3.0f
                            + ex.atToVcf * pressure * 3.0f
@@ -162,7 +162,7 @@ void Voice::render (float* left, float* right, int numSamples,
             case PwmSource::Lfo:    pwmDepth = p.pwmAmount * (0.5f + 0.5f * lfo); break;
             case PwmSource::Env1:   pwmDepth = p.pwmAmount * std::fabs (e1); break;
         }
-        const float width = 0.5f - 0.45f * pwmDepth;
+        const float width = 0.505f - 0.45f * pwmDepth;
 
         // VCO-1
         const bool wrapped = osc1.advance (dt1);
@@ -172,7 +172,7 @@ void Voice::render (float* left, float* right, int numSamples,
             case Vco1Wave::Triangle: o1 = osc1.triangle(); break;
             case Vco1Wave::Saw:      o1 = osc1.saw (dt1); break;
             case Vco1Wave::Pulse:    o1 = osc1.pulse (dt1, width); break;
-            case Vco1Wave::Square:   o1 = osc1.pulse (dt1, 0.5f); break;
+            case Vco1Wave::Square:   o1 = osc1.pulse (dt1, 0.505f); break; // slight analog asymmetry
         }
 
         // VCO-2, hard-synced to VCO-1

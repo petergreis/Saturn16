@@ -1,0 +1,53 @@
+SELF-OSCILLATION PITCH (Hz)            Jup-8 V   Saturn 16   diff (cents)
+  24db cutoff 0.20                          95.8        97.6       +31
+  24db cutoff 0.30                         165.6       177.9      +124
+  24db cutoff 0.40                         307.6       322.1       +80
+  24db cutoff 0.50                         579.8       592.7       +38
+  24db cutoff 0.60                        1127.9      1125.6        -3
+  24db cutoff 0.70                        2149.9      2105.7       -36
+  24db cutoff 0.80                        4185.6      3962.0       -95
+  12db cutoff 0.20                          95.9        98.1       +39
+  12db cutoff 0.30                         165.7       178.0      +124
+  12db cutoff 0.40                         307.6       322.2       +80
+  12db cutoff 0.50                         579.8       592.8       +38
+  12db cutoff 0.60                        1127.9      1157.4       +45
+  12db cutoff 0.70                        2149.9      2105.7       -36
+  12db cutoff 0.80                        4185.6      3962.0       -95
+
+FILTER FIT (feedback k / gain dB / cutoff scale)   Jup-8 V            Saturn 16
+  24db res 0.00 cutoff 0.25     k 0.00  -2.6 x1.14     k 0.00  -1.9 x1.20
+  24db res 0.00 cutoff 0.40     k 0.00  -1.9 x1.13     k 0.00  -1.4 x1.19
+  24db res 0.00 cutoff 0.55     k 0.00  -1.2 x1.17     k 0.00  -0.9 x1.20
+  24db res 0.50 cutoff 0.25     k 1.56  +0.4 x1.11     k 1.41  +2.7 x1.17
+  24db res 0.50 cutoff 0.40     k 1.57  +0.8 x1.10     k 1.41  +2.9 x1.17
+  24db res 0.50 cutoff 0.55     k 1.59  +1.5 x1.13     k 1.44  +3.5 x1.16
+  24db res 0.85 cutoff 0.25     k 3.41  +3.8 x1.04     k 2.72  +5.7 x1.13
+  24db res 0.85 cutoff 0.40     k 3.40  +4.0 x1.04     k 2.71  +5.8 x1.13
+  24db res 0.85 cutoff 0.55     k 3.41  +4.4 x1.05     k 2.80  +6.4 x1.11
+  12db res 0.00 cutoff 0.25     k 0.00  -2.7 x1.32     k 0.00  -2.0 x1.34
+  12db res 0.00 cutoff 0.40     k 0.00  -2.0 x1.29     k 0.00  -1.4 x1.32
+  12db res 0.00 cutoff 0.55     k 0.00  -1.3 x1.35     k 0.00  -0.9 x1.35
+  12db res 0.50 cutoff 0.25     k 1.42  +1.4 x1.16     k 1.31  +3.4 x1.21
+  12db res 0.50 cutoff 0.40     k 1.50  +1.8 x1.15     k 1.36  +3.6 x1.21
+  12db res 0.50 cutoff 0.55     k 1.62  +2.5 x1.15     k 1.47  +4.2 x1.18
+  12db res 0.85 cutoff 0.25     k 3.50  +4.7 x1.03     k 2.76  +6.6 x1.13
+  12db res 0.85 cutoff 0.40     k 3.53  +4.9 x1.02     k 2.80  +6.7 x1.12
+  12db res 0.85 cutoff 0.55     k 3.52  +5.0 x1.04     k 2.93  +7.0 x1.09
+
+ENVELOPES                                   Jup-8 V                 Saturn 16
+  attack 025: t50/t90/t99 ms     15.7   32.8   46.1      16.1   33.5   45.9
+  attack 035: t50/t90/t99 ms     52.7  115.5  140.8      54.1  118.1  140.9
+  attack 045: t50/t90/t99 ms    130.2  292.0  359.6     134.0  306.7  360.8
+  attack 055: t50/t90/t99 ms    274.2  619.6  757.2     285.2  645.2  759.9
+  decay   025: time constant ms         17.6                 12.2
+  decay   035: time constant ms         59.2                 56.9
+  decay   045: time constant ms        170.6                171.0
+  release 025: time constant ms         24.7                 23.1
+  release 035: time constant ms         92.1                 91.8
+  release 045: time constant ms        266.4                268.3
+
+OSCILLATORS: harmonics 2-5 re fundamental (dB), peak level
+  vco1-saw       Jup   -6.1   -9.7  -12.2  -14.2  pk 0.66 | Saturn   -6.4  -10.0  -12.6  -14.6  pk 0.16
+  vco1-square    Jup  -36.3   -9.6  -36.4  -14.2  pk 0.63 | Saturn  -36.1   -9.6  -36.1  -14.1  pk 0.16
+  vco1-triangle  Jup  -22.8  -19.1  -33.6  -28.1  pk 0.63 | Saturn  -23.2  -21.2  -48.4  -30.1  pk 0.16
+  vco2-sine      Jup  -34.2  -30.2  -48.3  -60.8  pk 0.53 | Saturn  -34.5  -28.3  -60.2  -56.2  pk 0.14

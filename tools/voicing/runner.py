@@ -15,6 +15,7 @@ Stop it with Ctrl-C.
 import json
 import os
 import sys
+import threading
 import time
 import traceback
 from pathlib import Path
@@ -120,6 +121,26 @@ def describe_parameters(plugin, probe=True):
     return info
 
 
+_text_cache = {}
+
+
+def set_by_text(param, text):
+    """Sets a parameter to the raw value whose displayed text equals text
+    (middle of the matching range), so choices and switches work in any plugin."""
+    key = (id(param), text)
+    if key not in _text_cache:
+        matches = []
+        for i in range(201):
+            r = i / 200
+            param.raw_value = r
+            if param.string_value.strip().lower() == text.strip().lower():
+                matches.append(r)
+        if not matches:
+            raise ValueError(f"no value of {param.name!r} displays as {text!r}")
+        _text_cache[key] = matches[len(matches) // 2]
+    param.raw_value = _text_cache[key]
+
+
 def midi_events(notes):
     """notes: [[note, velocity(0-127), start_s, duration_s], ...] -> pedalboard MIDI tuples."""
     events = []
@@ -151,31 +172,58 @@ def run_job(host, job_path):
                 plugin.raw_state = initial_state
             report["parameters"] = describe_parameters(plugin, probe=job.get("probe", True))
 
-        for r in job.get("renders", []):
-            if initial_state is not None and r.get("reset", job.get("reset", True)):
-                plugin.raw_state = initial_state
-            applied, missing = {}, []
-            for pname, value in r.get("params", {}).items():
-                if pname not in plugin.parameters:
-                    missing.append(pname)
-                    continue
-                p = plugin.parameters[pname]
-                if isinstance(value, str):
-                    setattr(plugin, pname, value)   # by displayed value, e.g. "Saw"
-                else:
-                    p.raw_value = float(value)      # normalised 0..1
-                applied[pname] = p.string_value
-            duration = float(r.get("duration", 4.0))
-            plugin.reset()
-            # Warm-up render so parameter smoothing settles before the real notes.
-            plugin([], duration=0.25, sample_rate=sr, num_channels=2, reset=False)
-            audio = plugin(midi_events(r.get("notes", [])), duration=duration,
-                           sample_rate=sr, num_channels=2, reset=False)
-            wav = out_dir / f"{r['name']}.wav"
-            with AudioFile(str(wav), "w", sr, audio.shape[0], bit_depth=32) as f:
-                f.write(audio)
-            report["renders"].append({"name": r["name"], "file": wav.name, "applied": applied,
-                                      "missing": missing, "peak": float(abs(audio).max())})
+        def do_renders():
+          for r in job.get("renders", []):
+              if initial_state is not None and r.get("reset", job.get("reset", True)):
+                  plugin.raw_state = initial_state
+              applied, missing = {}, []
+              for pname, value in r.get("params", {}).items():
+                  if pname not in plugin.parameters:
+                      missing.append(pname)
+                      continue
+                  p = plugin.parameters[pname]
+                  if isinstance(value, str):
+                      set_by_text(p, value)           # by displayed value, e.g. "Saw"
+                  else:
+                      p.raw_value = float(value)      # normalised 0..1
+                  applied[pname] = p.string_value
+              duration = float(r.get("duration", 4.0))
+              block = int(r.get("buffer_size", job.get("buffer_size", 512)))
+              plugin.reset()
+              # Warm-up render so parameter smoothing settles before the real notes.
+              warm = float(r.get("warmup", job.get("warmup", 0.25)))
+              if warm > 0:
+                  plugin([], duration=warm, sample_rate=sr, num_channels=2, buffer_size=block, reset=False)
+              audio = plugin(midi_events(r.get("notes", [])), duration=duration,
+                             sample_rate=sr, num_channels=2, buffer_size=block, reset=False)
+              wav = out_dir / f"{r['name']}.wav"
+              with AudioFile(str(wav), "w", sr, audio.shape[0], bit_depth=32) as f:
+                  f.write(audio)
+              report["renders"].append({"name": r["name"], "file": wav.name, "applied": applied,
+                                        "missing": missing, "peak": float(abs(audio).max())})
+
+        if job.get("with_editor"):
+            # Some plugins finish loading only while the GUI event loop runs; pump it by
+            # showing the editor while rendering on a worker thread.
+            done = threading.Event()
+            errors = []
+
+            def worker():
+                try:
+                    time.sleep(float(job.get("editor_settle", 2.0)))
+                    do_renders()
+                except Exception:
+                    errors.append(traceback.format_exc())
+                finally:
+                    done.set()
+
+            threading.Thread(target=worker, daemon=True).start()
+            plugin.show_editor(done)
+            done.wait()
+            if errors:
+                raise RuntimeError(errors[0])
+        else:
+            do_renders()
 
     report["finished"] = time.strftime("%H:%M:%S")
     (out_dir / "report.json").write_text(json.dumps(report, indent=2))
@@ -194,7 +242,13 @@ def main():
 
     write_status(state="idle")
     print(f"Saturn 16 voicing runner watching {JOBS}  (Ctrl-C to stop)")
+    me = Path(__file__).resolve()
+    my_mtime = me.stat().st_mtime
     while True:
+        if me.stat().st_mtime != my_mtime:
+            print("runner.py changed: restarting")
+            write_status(state="restarting")
+            os.execv(sys.executable, [sys.executable, str(me)])
         for job_path in sorted(JOBS.glob("*.json")):
             write_status(state="running", job=job_path.name)
             print(f"-> {job_path.name}")
