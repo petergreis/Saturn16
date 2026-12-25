@@ -28,6 +28,13 @@ public:
     void initPatch (int part);
     bool saveUserPatch (int part, const juce::String& name);
 
+    // User patch management. Index = library index (factory patches cannot be changed).
+    // Rename fails if the name is empty or already taken; delete moves the file to the Trash.
+    enum class Result { ok, invalidName, nameTaken, notUserPatch, fileError };
+    Result renameUserPatch (int index, const juce::String& newName);
+    Result deleteUserPatch (int index);
+    juce::File getUserPatchFile (int index) const;
+
     int getCurrentIndex (int part) const;
     juce::String getCurrentPatchName (int part) const;
 

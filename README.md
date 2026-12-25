@@ -27,7 +27,9 @@ open "build/Saturn16_artefacts/Release/Standalone/Saturn 16.app"
 - Choose your audio output, or a MIDI keyboard, under **Options → Audio/MIDI Settings**.
 - **PANEL UPPER / LOWER** chooses which part the sound controls edit. Set **KEY MODE** to
   Dual or Split to hear both parts, or Unison for one big stacked voice.
-- Step through patches with **< >** under the display. **SAVE** stores the current part as a
+- Step through patches with **< >** under the display, or open **BROWSE** for the patch library:
+  type to search, double-click (or Enter) to load into the current part, and rename or delete
+  your own patches (deleted patches go to the Trash). **SAVE** stores the current part as a
   user patch; **LOAD PERF / SAVE PERF** store everything (both parts and all global settings).
 - Turn on the arpeggiator with **ARPEGGIO ON**, then hold a chord.
 
@@ -65,6 +67,7 @@ open "build/Saturn16_artefacts/Release/Standalone/Saturn 16.app"
 **Memories**
 
 - 12 factory patches, plus user patches you save from the panel
+- Patch library browser with search, rename and delete
 - Performances: whole-instrument snapshots saved as files
 - Patches appear as programs in your DAW; all settings are saved with your project
 - User files live in `~/Library/Application Support/Saturn 16/` (macOS),
@@ -214,7 +217,6 @@ on) have no prefix; see `kGlobalParams` in `Source/Parameters.h`.
 Next up:
 
 - Voice the filter and envelopes against recordings of a Jupiter-8 or MKS-80
-- A patch browser list, and renaming and deleting user patches
 - MIDI learn for the panel controls
 - Firmware for the master and voice cards, built on the same engine and protocol
 

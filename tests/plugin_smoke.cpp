@@ -31,7 +31,37 @@ int main()
     proc.apvts.getParameter ("u_resonance")->setValueNotifyingHost (0.1f);
     presets.loadPatch (0, presets.getCurrentIndex (0));
     CHECK (std::abs (paramValue (proc, "u_resonance") - 0.77f) < 0.001f);
-    presets.getPatchFolder().getChildFile ("Smoke Test Patch.s16patch").deleteFile();
+
+    // Rename: the file moves, the part follows the new name
+    {
+        const int index = presets.getCurrentIndex (0);
+        CHECK (! presets.isFactory (index));
+        CHECK (presets.renameUserPatch (index, "Smoke Renamed") == saturn::PresetManager::Result::ok);
+        CHECK (presets.getCurrentPatchName (0) == "Smoke Renamed");
+        CHECK (presets.getPatchName (presets.getCurrentIndex (0)) == "Smoke Renamed");
+        CHECK (! presets.getPatchFolder().getChildFile ("Smoke Test Patch.s16patch").existsAsFile());
+        CHECK (presets.getPatchFolder().getChildFile ("Smoke Renamed.s16patch").existsAsFile());
+
+        // Case-only rename keeps the file
+        CHECK (presets.renameUserPatch (presets.getCurrentIndex (0), "SMOKE renamed") == saturn::PresetManager::Result::ok);
+        CHECK (presets.getUserPatchFile (presets.getCurrentIndex (0)).existsAsFile());
+
+        // Name clash and factory protection
+        CHECK (presets.saveUserPatch (1, "Smoke Other"));
+        CHECK (presets.renameUserPatch (presets.getCurrentIndex (1), "SMOKE renamed") == saturn::PresetManager::Result::nameTaken);
+        CHECK (presets.renameUserPatch (1, "Nope") == saturn::PresetManager::Result::notUserPatch);
+        CHECK (presets.deleteUserPatch (1) == saturn::PresetManager::Result::notUserPatch);
+
+        // Delete: the part keeps its sound but leaves the library
+        const int before = presets.getNumPatches();
+        CHECK (presets.deleteUserPatch (presets.getCurrentIndex (0)) == saturn::PresetManager::Result::ok);
+        CHECK (presets.getNumPatches() == before - 1);
+        CHECK (presets.getCurrentIndex (0) == -1);
+        CHECK (presets.getCurrentPatchName (0) == "SMOKE renamed");
+        // The other part's index was re-found after the list changed
+        CHECK (presets.getPatchName (presets.getCurrentIndex (1)) == "Smoke Other");
+        CHECK (presets.deleteUserPatch (presets.getCurrentIndex (1)) == saturn::PresetManager::Result::ok);
+    }
 
     // Performance round trip
     auto perf = juce::File::createTempFile (".s16perf");

@@ -16,6 +16,18 @@ int main (int argc, char** argv)
     auto& p = dynamic_cast<Saturn16Processor&> (*processor);
     for (int n : { 60, 64, 67 }) p.keyboardState.noteOn (1, n, 1.0f);
 
+    // Optional third argument "browser": open the patch browser before the snapshot.
+    if (argc > 3 && juce::String (argv[3]) == "browser")
+    {
+        std::function<void (juce::Component&)> clickBrowse = [&] (juce::Component& c)
+        {
+            if (auto* b = dynamic_cast<juce::Button*> (&c); b != nullptr && b->getButtonText() == "BROWSE" && b->onClick)
+                b->onClick();
+            for (auto* child : c.getChildren()) clickBrowse (*child);
+        };
+        clickBrowse (*editor);
+    }
+
     auto image = editor->createComponentSnapshot (editor->getLocalBounds(), true, 1.0f);
     juce::File file = juce::File::getCurrentWorkingDirectory().getChildFile (outPath);
     file.deleteFile();

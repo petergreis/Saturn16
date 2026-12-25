@@ -1,4 +1,5 @@
 #include "RackPanel.h"
+#include "PatchBrowser.h"
 
 namespace saturn::ui
 {
@@ -205,8 +206,15 @@ RackPanel::RackPanel (juce::AudioProcessorValueTreeState& s, juce::MidiKeyboardS
     upperButton.onClick = [this] { attachPart (0); };
     lowerButton.onClick = [this] { attachPart (1); };
 
-    for (auto* b : { &prevButton, &nextButton, &saveButton, &initButton, &perfLoadButton, &perfSaveButton })
+    for (auto* b : { &prevButton, &nextButton, &browseButton, &saveButton, &initButton, &perfLoadButton, &perfSaveButton })
         addAndMakeVisible (b);
+    browseButton.onClick = [this] { toggleBrowser(); };
+
+    browser = std::make_unique<PatchBrowser> (presets);
+    browser->onLoad = [this] (int index) { presets.loadPatch (currentPart, index); showPatch(); };
+    browser->onClose = [this] { browser->setVisible (false); keyboard.grabKeyboardFocus(); };
+    browser->onLibraryChanged = [this] { showPatch(); };
+    addChildComponent (*browser);
     prevButton.onClick = [this] { presets.stepPatch (currentPart, -1); showPatch(); };
     nextButton.onClick = [this] { presets.stepPatch (currentPart, +1); showPatch(); };
     initButton.onClick = [this] { presets.initPatch (currentPart); showPatch(); };
@@ -353,6 +361,21 @@ void RackPanel::attachPart (int part)
         t.button->attach (paramFor (t.suffix), [this, name = t.button->getButtonText()] (const juce::String& v) { showValue (name, v); });
 
     showPatch();
+    if (browser != nullptr && browser->isVisible())
+        browser->open (part);
+}
+
+void RackPanel::toggleBrowser()
+{
+    if (browser->isVisible())
+    {
+        browser->setVisible (false);
+        keyboard.grabKeyboardFocus();
+        return;
+    }
+    browser->setVisible (true);
+    browser->toFront (true);
+    browser->open (currentPart);
 }
 
 void RackPanel::showPatch()
@@ -436,6 +459,7 @@ void RackPanel::resized()
     layoutRow (rowA, rowAArea);
     layoutRow (rowB, rowBArea);
     layoutRow (rowC, rowCArea);
+    browser->setBounds (rowAArea.getUnion (rowCArea).reduced (60, 10));
 
     // Top strip: brand | display | part select | key mode | knobs
     auto strip = topStrip;
@@ -443,12 +467,12 @@ void RackPanel::resized()
     auto displayColumn = strip.removeFromLeft (330);
     displayArea = displayColumn.removeFromTop (50).reduced (6, 6);
     auto memoryRow = displayColumn.reduced (4, 4);
-    const int unit = memoryRow.getWidth() / 9;
-    prevButton.setBounds (memoryRow.removeFromLeft (unit).reduced (2, 0));
-    nextButton.setBounds (memoryRow.removeFromLeft (unit).reduced (2, 0));
-    saveButton.setBounds (memoryRow.removeFromLeft (unit + 8).reduced (2, 0));
-    initButton.setBounds (memoryRow.removeFromLeft (unit + 8).reduced (2, 0));
-    memoryRow.removeFromLeft (6);
+    prevButton.setBounds (memoryRow.removeFromLeft (26).reduced (2, 0));
+    nextButton.setBounds (memoryRow.removeFromLeft (26).reduced (2, 0));
+    browseButton.setBounds (memoryRow.removeFromLeft (58).reduced (2, 0));
+    saveButton.setBounds (memoryRow.removeFromLeft (44).reduced (2, 0));
+    initButton.setBounds (memoryRow.removeFromLeft (40).reduced (2, 0));
+    memoryRow.removeFromLeft (4);
     perfLoadButton.setBounds (memoryRow.removeFromLeft (memoryRow.getWidth() / 2).reduced (2, 0));
     perfSaveButton.setBounds (memoryRow.reduced (2, 0));
     strip.removeFromLeft (16);

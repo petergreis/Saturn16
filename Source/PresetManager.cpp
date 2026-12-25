@@ -105,6 +105,17 @@ void PresetManager::refreshUserPatches()
     userPatches = getPatchFolder().findChildFiles (juce::File::findFiles, false, juce::String ("*") + kPatchExtension);
     std::sort (userPatches.begin(), userPatches.end(),
                [] (const juce::File& a, const juce::File& b) { return a.getFileName().compareNatural (b.getFileName()) < 0; });
+
+    // The list order changes when patches are added, renamed or deleted (also outside the
+    // plugin), so re-find each part's user patch by name.
+    for (int part = 0; part < 2; ++part)
+    {
+        const int index = getCurrentIndex (part);
+        if (index < factoryCount) continue; // factory patch, or not in the library
+        const auto name = getCurrentPatchName (part);
+        const int u = userPatches.indexOf (getPatchFolder().getChildFile (name + kPatchExtension));
+        setCurrent (part, u >= 0 ? factoryCount + u : -1, name);
+    }
 }
 
 juce::String PresetManager::getPatchName (int index) const
@@ -188,10 +199,70 @@ bool PresetManager::saveUserPatch (int part, const juce::String& name)
     const auto file = getPatchFolder().getChildFile (safeName + kPatchExtension);
     if (! xml.writeTo (file)) return false;
 
+    setCurrent (part, factoryCount, safeName); // any user index: refresh finds the real one
     refreshUserPatches();
-    const int index = factoryCount + userPatches.indexOf (file);
-    setCurrent (part, index, safeName);
     return true;
+}
+
+juce::File PresetManager::getUserPatchFile (int index) const
+{
+    const int u = index - factoryCount;
+    return (u >= 0 && u < userPatches.size()) ? userPatches[u] : juce::File();
+}
+
+PresetManager::Result PresetManager::renameUserPatch (int index, const juce::String& newName)
+{
+    const auto file = getUserPatchFile (index);
+    if (file == juce::File()) return Result::notUserPatch;
+
+    const auto safeName = juce::File::createLegalFileName (newName.trim());
+    if (safeName.isEmpty()) return Result::invalidName;
+
+    const auto oldName = file.getFileNameWithoutExtension();
+    if (safeName == oldName) return Result::ok;
+
+    const auto target = getPatchFolder().getChildFile (safeName + kPatchExtension);
+    // A case-only rename is allowed (same file on case-insensitive disks).
+    if (target.existsAsFile() && ! safeName.equalsIgnoreCase (oldName)) return Result::nameTaken;
+
+    // Update the name stored inside the file, then rename the file itself.
+    if (auto xml = juce::parseXML (file))
+    {
+        xml->setAttribute ("name", safeName);
+        if (! xml->writeTo (file)) return Result::fileError;
+    }
+    if (safeName.equalsIgnoreCase (oldName))
+    {
+        // Case-only rename: go through a temporary name, because on case-insensitive disks
+        // the "target" is the same file and moveFileTo would delete it first.
+        const auto temp = file.getNonexistentSibling();
+        if (! file.moveFileTo (temp) || ! temp.moveFileTo (target)) return Result::fileError;
+    }
+    else if (! file.moveFileTo (target))
+    {
+        return Result::fileError;
+    }
+
+    for (int part = 0; part < 2; ++part)   // parts using this patch follow the new name
+        if (getCurrentIndex (part) >= factoryCount && getCurrentPatchName (part) == oldName)
+            setCurrent (part, getCurrentIndex (part), safeName);
+    refreshUserPatches();
+    return Result::ok;
+}
+
+PresetManager::Result PresetManager::deleteUserPatch (int index)
+{
+    const auto file = getUserPatchFile (index);
+    if (file == juce::File()) return Result::notUserPatch;
+
+    const auto name = file.getFileNameWithoutExtension();
+    if (! file.moveToTrash() && ! file.deleteFile()) return Result::fileError;
+
+    for (int part = 0; part < 2; ++part)   // parts using it keep their sound but leave the library
+        if (getCurrentIndex (part) >= factoryCount && getCurrentPatchName (part) == name)
+            setCurrent (part, -1, name);
+    refreshUserPatches();
+    return Result::ok;
 }
 
 int PresetManager::getCurrentIndex (int part) const

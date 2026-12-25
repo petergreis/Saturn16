@@ -62,7 +62,8 @@ target_sources(Saturn16 PRIVATE
     Source/PluginProcessor.cpp
     Source/PluginEditor.cpp
     Source/PresetManager.cpp
-    Source/ui/RackPanel.cpp)
+    Source/ui/RackPanel.cpp
+    Source/ui/PatchBrowser.cpp)
 
 target_compile_definitions(Saturn16 PUBLIC
     JUCE_WEB_BROWSER=0
@@ -87,7 +88,8 @@ if(SATURN16_SNAPSHOT)
         Source/PluginProcessor.cpp
         Source/PluginEditor.cpp
         Source/PresetManager.cpp
-        Source/ui/RackPanel.cpp)
+        Source/ui/RackPanel.cpp
+    Source/ui/PatchBrowser.cpp)
     target_compile_definitions(ui_snapshot PRIVATE
         JucePlugin_Name="Saturn 16" JUCE_WEB_BROWSER=0 JUCE_USE_CURL=0)
     target_link_libraries(ui_snapshot PRIVATE saturn_engine juce::juce_audio_utils
@@ -99,7 +101,8 @@ if(SATURN16_SNAPSHOT)
         Source/PluginProcessor.cpp
         Source/PluginEditor.cpp
         Source/PresetManager.cpp
-        Source/ui/RackPanel.cpp)
+        Source/ui/RackPanel.cpp
+    Source/ui/PatchBrowser.cpp)
     target_compile_definitions(plugin_smoke PRIVATE
         JucePlugin_Name="Saturn 16" JUCE_WEB_BROWSER=0 JUCE_USE_CURL=0)
     target_link_libraries(plugin_smoke PRIVATE saturn_engine juce::juce_audio_utils

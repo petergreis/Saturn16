@@ -9,6 +9,8 @@
 namespace saturn::ui
 {
 
+class PatchBrowser;
+
 //==============================================================================
 // A clickable legend with an LED, used for selector positions and on/off switches.
 class LedButton : public juce::Button
@@ -132,9 +134,11 @@ private:
     LedButton upperButton { "UPPER" }, lowerButton { "LOWER" };
     ChoiceGroup keyMode { { "WHOLE", "DUAL", "SPLIT", "UNISON" }, true };
     PresetManager& presets;
-    PanelButton prevButton { "<" }, nextButton { ">" }, saveButton { "SAVE" }, initButton { "INIT" },
+    PanelButton prevButton { "<" }, nextButton { ">" }, browseButton { "BROWSE" }, saveButton { "SAVE" }, initButton { "INIT" },
                 perfLoadButton { "LOAD PERF" }, perfSaveButton { "SAVE PERF" };
     std::unique_ptr<juce::FileChooser> fileChooser;
+    std::unique_ptr<PatchBrowser> browser;
+    void toggleBrowser();
     juce::Slider splitKnob, driftKnob, volumeKnob;
     std::unique_ptr<juce::SliderParameterAttachment> splitAttachment, driftAttachment, volumeAttachment;
 
