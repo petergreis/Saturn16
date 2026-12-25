@@ -6,8 +6,8 @@ schematic and says what still has to be confirmed on the breadboard. The firmwar
 [`docs/firmware-architecture.md`](../../docs/firmware-architecture.md); the two must agree, and the
 numbers below are the ones in [`firmware/core/CvMap.h`](../../firmware/core/CvMap.h).
 
-**Status:** the schematics are complete and connected, and the control-voltage scaling has been
-checked in SPICE. Nothing has been built yet. Build one voice on a breadboard before ordering boards
+**Status:** the schematics are complete, pass KiCad's electrical rules check with no
+violations (KiCad 10.0.9), and the control-voltage scaling has been checked in SPICE. Nothing has been built yet. Build one voice on a breadboard before ordering boards
 (step 1 of the build order); the items under "Check on the breadboard" are where a first prototype is
 most likely to need changes.
 
@@ -158,6 +158,5 @@ They are the first things to measure on one voice:
 ## Next steps
 
 1. Breadboard one voice: VCO, wave shaping, mixer, HPF, VCF and VCA, driven from a DAC dev board or a Pico 2 running the card firmware.
-2. Run KiCad's electrical rules check (instructions in [README.md](README.md)) and fix anything it reports.
-3. Lay out the PCB: 4 layers with solid ground. Keep the VCOs away from the regulator, and the DAC outputs short.
-4. Build the master board and backplane (the output board sums the part buses into the audio outputs).
+2. Lay out the PCB: 4 layers with solid ground. Keep the VCOs away from the regulator, and the DAC outputs short.
+3. Build the master board and backplane (the output board sums the part buses into the audio outputs).

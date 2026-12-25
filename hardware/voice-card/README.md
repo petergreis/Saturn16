@@ -24,8 +24,9 @@ To run KiCad's electrical rules check from a terminal (KiCad 8 or newer on macOS
   hardware/voice-card/kicad/saturn16_voicecard.kicad_sch
 ```
 
-The generator's own check (`generator/ercheck.py`) covers single-pin nets, clashing outputs and
-undriven power pins. The full check in KiCad has not been run yet.
+Rev A passes it with no violations (KiCad 10.0.9). The generator's own check
+(`generator/ercheck.py`, also run in CI) covers single-pin nets, clashing outputs and undriven
+power pins.
 
 ## Regenerating
 
