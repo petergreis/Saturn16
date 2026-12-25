@@ -1,4 +1,5 @@
-// Saturn 16 master (Teensy 4.1) - pin assignment. Provisional until the phase 2 schematics.
+// Saturn 16 master (Teensy 4.1) - pin assignment, matching hardware/master-board (rev A).
+// CI checks the schematic against kCardCs (hardware/master-board/generator/check_pins.py).
 #pragma once
 #include <cstdint>
 

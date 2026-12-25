@@ -1,0 +1,3 @@
+(fp_lib_table
+  (lib (name "Saturn16")(type "KiCad")(uri "${KIPRJMOD}/Saturn16.pretty")(options "")(descr "Saturn 16 footprints"))
+)

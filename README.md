@@ -222,6 +222,8 @@ Source/
   PluginEditor.*       Hosts and scales the panel
 tests/                 render_test, protocol_test, plugin_smoke, ui_snapshot; data/ sample bank
 hardware/voice-card/   Voice card schematics (KiCad), generator, SPICE checks
+hardware/master-board/ Master board schematics (KiCad)
+hardware/common/       Shared schematic generator code and checks
 firmware/              Hardware firmware (see firmware/README.md)
   core/                Board-independent logic: master controller, voice card, autotune
   card_rp2350/         Voice card board layer (Pico SDK)
@@ -257,7 +259,9 @@ Also done:
 - **MIDI learn** for every panel control
 - **Voice card schematics** (KiCad, rev A, provisional): two voices with AS3340, AS3109 and
   AS2164, a Pico 2, three AD5676R DACs; CV scaling checked in SPICE
-  ([hardware/voice-card](hardware/voice-card/README.md))
+  ([hardware/voice-card](hardware/voice-card/README.md)); passes KiCad's rules check
+- **Master board schematic** (KiCad, rev A): Teensy 4.1, MIDI In/Out/Thru, USB device and
+  host, backplane drivers, front-panel connector ([hardware/master-board](hardware/master-board/README.md))
 - **Hardware firmware** for the Teensy 4.1 master and the RP2350 voice cards: same engine and
   protocol as the plugin, 10 kHz CVs, autotune, SD patch bank, MIDI and USB MIDI.
   Builds for both boards in CI and runs as a full-system simulation
@@ -267,7 +271,8 @@ Next up:
 
 - Breadboard one voice and confirm the voice-card schematic (see
   [hardware/voice-card/DESIGN.md](hardware/voice-card/DESIGN.md)), then lay out the PCB
-- Hardware phase 3: front panel, master board and backplane
+- Hardware phase 3: front panel; then the backplane and the output board (audio summing,
+  outputs, noise source)
 - Re-run the voicing jobs against a real Jupiter-8 or MKS-80 when one is available
 
 ## Notes

@@ -12,25 +12,27 @@ cd "$WORK"
 [ -d SPI ]   || git clone -q --depth 1 https://github.com/PaulStoffregen/SPI.git
 [ -d SD ]    || git clone -q --depth 1 https://github.com/PaulStoffregen/SD.git
 [ -d SdFat ] || git clone -q --depth 1 https://github.com/PaulStoffregen/SdFat.git
+[ -d USBHost_t36 ] || git clone -q --depth 1 https://github.com/PaulStoffregen/USBHost_t36.git
+[ -d EEPROM ] || git clone -q --depth 1 https://github.com/PaulStoffregen/EEPROM.git
 
 TC="$WORK/cores/teensy4"
 CPU="-mcpu=cortex-m7 -mfloat-abi=hard -mfpu=fpv5-d16 -mthumb"
 DEFS="-D__IMXRT1062__ -DTEENSYDUINO=159 -DARDUINO=10813 -DARDUINO_TEENSY41 -DF_CPU=600000000 -DUSB_MIDI_SERIAL -DLAYOUT_US_ENGLISH"
-INC="-I$TC -I$WORK/SPI -I$WORK/SD/src -I$WORK/SdFat/src"
+INC="-I$TC -I$WORK/SPI -I$WORK/SD/src -I$WORK/SdFat/src -I$WORK/USBHost_t36 -I$WORK/EEPROM"
 COMMON="$CPU -O2 -ffunction-sections -fdata-sections $DEFS $INC"
 CXX="arm-none-eabi-g++ -std=gnu++17 -fno-exceptions -fno-rtti $COMMON"
 
 n=0
 for f in "$TC"/*.c;  do arm-none-eabi-gcc $COMMON -c "$f" -o "obj/c_$(basename "$f").o"; n=$((n+1)); done
 for f in "$TC"/*.S;  do arm-none-eabi-gcc $COMMON -c "$f" -o "obj/s_$(basename "$f").o"; done
-for f in "$TC"/*.cpp "$WORK/SPI/SPI.cpp" "$WORK"/SD/src/*.cpp $(find "$WORK/SdFat/src" -name '*.cpp'); do
+for f in "$TC"/*.cpp "$WORK/SPI/SPI.cpp" "$WORK"/SD/src/*.cpp $(find "$WORK/SdFat/src" -name '*.cpp') "$WORK"/USBHost_t36/*.cpp; do
     $CXX -fpermissive -w -c "$f" -o "obj/l_$(echo "$f" | tr '/' '_').o"; n=$((n+1))
 done
 echo "compiled $n core and library files"
 
 # Our sources: warnings on (the Teensy headers count as system headers)
 APP="arm-none-eabi-g++ -std=gnu++17 -fno-exceptions -fno-rtti $CPU -O2 -ffunction-sections -fdata-sections $DEFS"
-APP="$APP -isystem $TC -isystem $WORK/SPI -isystem $WORK/SD/src -isystem $WORK/SdFat/src -Wall -Wextra"
+APP="$APP -isystem $TC -isystem $WORK/SPI -isystem $WORK/SD/src -isystem $WORK/SdFat/src -isystem $WORK/USBHost_t36 -isystem $WORK/EEPROM -Wall -Wextra"
 $APP -c "$HERE/src/main.cpp"  -o obj/app_main.o
 $APP -c "$HERE/src/unity.cpp" -o obj/app_unity.o
 

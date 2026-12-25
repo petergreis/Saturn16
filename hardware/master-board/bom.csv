@@ -1,0 +1,50 @@
+Reference,Value,Footprint,Note
+A1,Teensy 4.1,Saturn16:Teensy41_Socketed,master MCU; cut the VUSB-VIN pad on the Teensy (powered from the rack)
+C1,10u,Capacitor_SMD:C_1206_3216Metric,
+C2,10u,Capacitor_SMD:C_1206_3216Metric,
+C3,100n,Capacitor_SMD:C_0805_2012Metric,
+C101,100n,Capacitor_SMD:C_0805_2012Metric,decoupling
+C102,100n,Capacitor_SMD:C_0805_2012Metric,decoupling
+C201,100n,Capacitor_SMD:C_0805_2012Metric,
+C202,100n,Capacitor_SMD:C_0805_2012Metric,
+D1,SS14,Diode_SMD:D_SMA,rack +5 V into VIN; USB can't feed back into the rack
+D101,1N4148W,Diode_SMD:D_SOD-123,reverse protection across the LED
+J101,MIDI IN,Connector_PinHeader_2.54mm:PinHeader_1x03_P2.54mm_Vertical,to a panel DIN socket (shield not connected at the input)
+J102,MIDI OUT,Connector_PinHeader_2.54mm:PinHeader_1x03_P2.54mm_Vertical,to a panel DIN socket; pin 3 = shield
+J103,MIDI THRU,Connector_PinHeader_2.54mm:PinHeader_1x03_P2.54mm_Vertical,to a panel DIN socket; pin 3 = shield
+J201,BACKPLANE,Connector_IDC:IDC-Header_2x10_P2.54mm_Vertical,"ribbon to the backplane: bus, reply line, +5 V in"
+J202,PANEL,Connector_IDC:IDC-Header_2x10_P2.54mm_Vertical,ribbon to the front panel
+R101,220,Resistor_SMD:R_0805_2012Metric,MIDI current limit
+R102,1k,Resistor_SMD:R_0805_2012Metric,output pull-up
+R103,10,Resistor_SMD:R_0805_2012Metric,
+R104,33,Resistor_SMD:R_0805_2012Metric,
+R105,10,Resistor_SMD:R_0805_2012Metric,
+R106,33,Resistor_SMD:R_0805_2012Metric,
+R201,10k,Resistor_SMD:R_0805_2012Metric,
+R202,10k,Resistor_SMD:R_0805_2012Metric,
+R203,10k,Resistor_SMD:R_0805_2012Metric,
+R204,10k,Resistor_SMD:R_0805_2012Metric,
+R205,10k,Resistor_SMD:R_0805_2012Metric,
+R206,10k,Resistor_SMD:R_0805_2012Metric,
+R207,10k,Resistor_SMD:R_0805_2012Metric,
+R208,10k,Resistor_SMD:R_0805_2012Metric,
+R209,10k,Resistor_SMD:R_0805_2012Metric,SCK idles high (mode 3)
+R210,33,Resistor_SMD:R_0805_2012Metric,
+R211,33,Resistor_SMD:R_0805_2012Metric,
+R212,33,Resistor_SMD:R_0805_2012Metric,
+R213,33,Resistor_SMD:R_0805_2012Metric,
+R214,33,Resistor_SMD:R_0805_2012Metric,
+R215,33,Resistor_SMD:R_0805_2012Metric,
+R216,33,Resistor_SMD:R_0805_2012Metric,
+R217,33,Resistor_SMD:R_0805_2012Metric,
+R218,33,Resistor_SMD:R_0805_2012Metric,
+R219,33,Resistor_SMD:R_0805_2012Metric,
+R220,1k,Resistor_SMD:R_0805_2012Metric,pull-up for the shared line
+R221,100,Resistor_SMD:R_0805_2012Metric,to RX2
+R222,4.7k,Resistor_SMD:R_0805_2012Metric,
+R223,4.7k,Resistor_SMD:R_0805_2012Metric,
+SW1,SW_Push,Button_Switch_THT:SW_PUSH_6mm,starts autotune (the firmware uses an internal pull-up)
+U101,H11L1,Package_DIP:DIP-6_W7.62mm,"Schmitt-trigger optocoupler, works from 3.3 V"
+U102,74LVC2G125,Package_SO:VSSOP-8_2.3x2mm_P0.5mm,MIDI OUT / THRU drivers
+U201,74AHC244,Package_SO:TSSOP-20_4.4x6.5mm_P0.65mm,backplane drivers
+U202,74AHC244,Package_SO:TSSOP-20_4.4x6.5mm_P0.65mm,backplane drivers

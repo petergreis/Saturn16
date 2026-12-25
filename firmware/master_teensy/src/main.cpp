@@ -1,11 +1,13 @@
 // Saturn 16 master firmware - Teensy 4.1.
 //
-// MIDI (DIN and USB) in, voice bus out to the 8 cards, replies back on Serial2, patches on
-// the built-in SD card. MasterController (firmware/core) does the work; this file only
+// MIDI in from DIN (Serial1), USB device (a computer) and USB host (a keyboard plugged into the
+// rack), voice bus out to the 8 cards, replies back on Serial2, patches on the built-in SD card.
+// MIDI THRU is done in hardware on the master board. MasterController (firmware/core) does the work; this file only
 // connects it to the Teensy's peripherals and calls tick() once per millisecond.
 #include <Arduino.h>
 #include <SD.h>
 #include <SPI.h>
+#include <USBHost_t36.h>
 #include "board.h"
 #include "../../core/MasterController.h"
 
@@ -60,22 +62,27 @@ namespace
     TeensyHal hal;
     saturn::fw::MasterController master (hal);
     IntervalTimer clock1ms;
+
+    // USB host port: keyboards and controllers, through a hub too
+    USBHost usbHost;
+    USBHub hub1 (usbHost);
+    MIDIDevice_BigBuffer hostMidi (usbHost);
     volatile uint32_t pendingTicks = 0;
 
     void onTick() { ++pendingTicks; }
 
-    void readUsbMidi()
+    template <typename Port>
+    void readMidiPort (Port& port)
     {
-        while (usbMIDI.read())
+        while (port.read())
         {
-            const uint8_t type = usbMIDI.getType();
-            if (type == usbMIDI.SystemExclusive)
-                master.midiSysex (usbMIDI.getSysExArray(), usbMIDI.getSysExArrayLength());
+            const uint8_t type = port.getType();
+            if (type == 0xF0)                    // SystemExclusive
+                master.midiSysex (port.getSysExArray(), port.getSysExArrayLength());
             else if (type >= 0xF8)
                 master.midiRealtime (type);
             else if (type >= 0x80 && type < 0xF0)
-                master.midiMessage ((uint8_t) (type | ((usbMIDI.getChannel() - 1) & 0x0F)),
-                                    usbMIDI.getData1(), usbMIDI.getData2());
+                master.midiMessage ((uint8_t) (type | ((port.getChannel() - 1) & 0x0F)), port.getData1(), port.getData2());
         }
     }
 }
@@ -88,6 +95,7 @@ void setup()
     Serial1.begin (board::kMidiBaud);
     Serial2.begin (board::kReplyBaud);
     hal.sdReady = SD.begin (BUILTIN_SDCARD);
+    usbHost.begin();
 
     delay (200);                 // let the cards boot
     master.begin();
@@ -103,7 +111,9 @@ void loop()
     while (n < (int) sizeof (buffer) && Serial1.available() > 0) buffer[n++] = (uint8_t) Serial1.read();
     if (n > 0) master.midiBytes (buffer, (size_t) n);
 
-    readUsbMidi();
+    readMidiPort (usbMIDI);     // USB device: a computer
+    usbHost.Task();
+    readMidiPort (hostMidi);    // USB host: a keyboard plugged into the rack
 
     // COMPU-TUNE button (falling edge)
     static bool lastButton = true;

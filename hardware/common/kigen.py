@@ -98,8 +98,11 @@ class Part:
 
 
 class Sheet:
-    def __init__(self, src, title, filename, paper="A3", project="saturn16_voicecard"):
+    def __init__(self, src, title, filename, paper="A3", project="saturn16_voicecard",
+                 comments=("Voice card: 2 voices, RP2350 (Pico 2), 24 CVs",
+                           "Provisional: verify on the breadboard voice before ordering boards")):
         self.src, self.title, self.filename, self.paper, self.project = src, title, filename, paper, project
+        self.comments = comments
         self.parts, self.items, self.pwr_count = [], [], 0
         self.path = None   # "/<root>/<sheet>" filled in by Project
         self.connected = set()  # (ref, unit, pin)
@@ -183,8 +186,7 @@ class Sheet:
         L.append(f'  (uuid {sheet_uuid if sheet_uuid else root_uuid})')
         L.append(f'  (paper {q(self.paper)})')
         L.append(f'  (title_block (title {q(self.title)}) (date "2026-12-25") (rev "A") (company "Saturn 16")'
-                 f' (comment 1 "Voice card: 2 voices, RP2350 (Pico 2), 24 CVs")'
-                 f' (comment 2 "Provisional: verify on the breadboard voice before ordering boards"))')
+                 f' (comment 1 {q(self.comments[0])}) (comment 2 {q(self.comments[1])}))')
         L.append('  (lib_symbols')
         for lid in sorted(self.lib_ids):
             L.append('    ' + self.src.embed(lid))

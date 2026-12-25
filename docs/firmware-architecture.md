@@ -54,7 +54,7 @@ flowchart LR
 
 ## Master (Teensy 4.1)
 
-A 1 ms timer sets a flag; the main loop reads MIDI (DIN and USB) and calls
+A 1 ms timer sets a flag; the main loop reads MIDI (DIN, USB device and USB host) and calls
 `MasterController::tick()` once per elapsed millisecond. Nothing heavy runs in interrupts.
 
 Each tick:
@@ -171,3 +171,5 @@ desktop platforms.
   and on demand.
 - **Front panel** (phase 3): display, encoders and buttons call `setParam`, `setGlobal`,
   `loadPatch`, `savePatch` and `startTune` on the master.
+- **Master board:** [hardware/master-board](../hardware/master-board/README.md) has the schematic;
+  MIDI THRU is a hardware copy of MIDI IN there, so the firmware doesn't forward MIDI.

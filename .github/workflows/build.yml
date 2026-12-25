@@ -97,7 +97,7 @@ jobs:
             ${{ runner.temp }}/teensy/saturn16_master.hex
 
   hardware:
-    name: Hardware (voice card schematic checks)
+    name: Hardware (schematic checks)
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v6
@@ -107,20 +107,25 @@ jobs:
           sudo apt-get update
           sudo apt-get install -y --no-install-recommends kicad kicad-symbols ngspice
 
-      - name: Regenerate the schematic and compare
+      - name: Regenerate the schematics and compare
         run: |
-          cd hardware/voice-card
-          mkdir -p /tmp/regen
-          python3 generator/build.py /tmp/regen
-          for f in kicad/*.kicad_sch kicad/Saturn16.kicad_sym; do
-            diff -q "$f" "/tmp/regen/$(basename "$f")" || { echo "$f is out of date: run generator/build.py"; exit 1; }
+          for board in voice-card master-board; do
+            cd hardware/$board
+            rm -rf /tmp/regen && mkdir -p /tmp/regen
+            python3 generator/build.py /tmp/regen
+            for f in kicad/*.kicad_sch kicad/Saturn16.kicad_sym; do
+              diff -q "$f" "/tmp/regen/$(basename "$f")" || { echo "$f is out of date: run generator/build.py"; exit 1; }
+            done
+            cd ../..
           done
 
       - name: Connectivity checks
         run: |
-          cd hardware/voice-card
-          kicad-cli sch export netlist --format kicadxml -o /tmp/net.xml kicad/saturn16_voicecard.kicad_sch
-          python3 generator/ercheck.py /tmp/net.xml kicad/flagged-nets.txt
+          kicad-cli sch export netlist --format kicadxml -o /tmp/net.xml hardware/voice-card/kicad/saturn16_voicecard.kicad_sch
+          python3 hardware/common/ercheck.py /tmp/net.xml hardware/voice-card/kicad/flagged-nets.txt
+          kicad-cli sch export netlist --format kicadxml -o /tmp/mnet.xml hardware/master-board/kicad/saturn16_master.kicad_sch
+          python3 hardware/common/ercheck.py /tmp/mnet.xml hardware/master-board/kicad/flagged-nets.txt
+          python3 hardware/master-board/generator/check_pins.py /tmp/mnet.xml firmware/master_teensy/src/board.h
 
       - name: SPICE checks
         run: |

@@ -8,7 +8,7 @@ Design notes, values and what to check on the breadboard: [DESIGN.md](DESIGN.md)
 | [`saturn16_voicecard.pdf`](saturn16_voicecard.pdf) | All five sheets as a PDF |
 | `kicad/` | The KiCad project: open `saturn16_voicecard.kicad_pro` (KiCad 7 or newer) |
 | [`bom.csv`](bom.csv) | Bill of materials with a note on each part's purpose |
-| `generator/` | Python that writes the KiCad files |
+| `generator/` | Python that writes the KiCad files (shared code in `hardware/common`) |
 | `spice/` | ngspice checks of the CV scaling and the HPF |
 
 ## Opening it
@@ -25,7 +25,7 @@ To run KiCad's electrical rules check from a terminal (KiCad 8 or newer on macOS
 ```
 
 Rev A passes it with no violations (KiCad 10.0.9). The generator's own check
-(`generator/ercheck.py`, also run in CI) covers single-pin nets, clashing outputs and undriven
+(`hardware/common/ercheck.py`, also run in CI) covers single-pin nets, clashing outputs and undriven
 power pins.
 
 ## Regenerating
@@ -36,7 +36,7 @@ The schematic is generated, so changes that should last belong in `generator/bui
 cd hardware/voice-card
 python3 generator/build.py kicad && mv kicad/bom.csv .
 kicad-cli sch export netlist --format kicadxml -o /tmp/net.xml kicad/saturn16_voicecard.kicad_sch
-python3 generator/ercheck.py /tmp/net.xml kicad/flagged-nets.txt
+python3 ../common/ercheck.py /tmp/net.xml kicad/flagged-nets.txt
 kicad-cli sch export pdf -o saturn16_voicecard.pdf kicad/saturn16_voicecard.kicad_sch
 ```
 

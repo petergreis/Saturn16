@@ -54,5 +54,8 @@ the `src` folder to `master_teensy` and `main.cpp` to `master_teensy.ino`), set 
 `master_teensy/ci_build.sh` builds the master without either tool (for CI); its `.hex` can be
 loaded with the Teensy Loader. Pins: `firmware/master_teensy/src/board.h`.
 
+MIDI comes in on DIN (Serial1), the Teensy's USB port (from a computer) and its USB host port
+(a keyboard plugged into the rack, using the USBHost_t36 library that comes with Teensyduino).
+
 The master tunes all cards at power-up. A button from pin 22 to ground starts a tune again
 (COMPU-TUNE). Patches live in `PATCHES.S16` on the built-in SD card.
