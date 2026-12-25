@@ -9,12 +9,15 @@ and as VST3 and standalone on Windows and Linux.
 ![The Saturn 16 panel](docs/images/panel.png)
 
 It is the software twin of the **Saturn 16 rack**, a planned 16-voice analog hardware synth.
-The sound engine is plain C++ with no framework dependency, so the same voice-assignment,
-envelope and patch code can later run on the hardware's microcontrollers.
+The sound engine is plain C++ with no framework dependency, and the same voice-assignment,
+envelope and patch code runs in the hardware firmware for the Teensy 4.1 master and the
+RP2350 voice cards (see [firmware/README.md](firmware/README.md)).
 
-> **Status: v0.2, in development.** Playable, with the full rack panel, arpeggiator, unison,
-> patch memories and 2x oversampling. The filter model has not yet been voiced against a real
-> IR3109, and the plugin has had little testing in DAWs so far.
+> **Status: v0.3, in development.** Playable, with the full rack panel, arpeggiator, unison,
+> patch memories, MIDI learn, Jupiter-8 patch import and 2x oversampling. The filter,
+> envelopes and oscillators are voiced against Arturia Jup-8 V, an emulation, not yet against
+> a real Jupiter-8 or MKS-80. The plugin has had little testing in DAWs so far, and the
+> hardware firmware has only run in simulation, since the circuit boards don't exist yet.
 
 ## Trying it out
 
