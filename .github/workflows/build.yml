@@ -48,6 +48,7 @@ jobs:
           if [ "$RUNNER_OS" == "Windows" ]; then B=build/Release; EXE=.exe; else B=build; EXE=; fi
           $B/render_test$EXE saturn16_test.wav
           $B/protocol_test$EXE
+          $B/firmware_test$EXE "tests/data/Jup-8 Bank Encore.syx"
           if [ "$RUNNER_OS" == "Linux" ]; then RUN="xvfb-run -a"; else RUN=""; fi
           $RUN build/plugin_smoke_artefacts/Release/plugin_smoke$EXE
 
@@ -63,3 +64,34 @@ jobs:
             build/Saturn16_artefacts/Standalone
             saturn16_test.wav
           if-no-files-found: warn
+
+  firmware:
+    name: Firmware (RP2350 card, Teensy 4.1 master)
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v6
+
+      - name: Install the ARM toolchain
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y gcc-arm-none-eabi libnewlib-arm-none-eabi libstdc++-arm-none-eabi-newlib
+
+      - name: Voice card (Pico SDK)
+        run: |
+          git clone --depth 1 -b 2.1.1 https://github.com/raspberrypi/pico-sdk.git "$RUNNER_TEMP/pico-sdk"
+          export PICO_SDK_PATH="$RUNNER_TEMP/pico-sdk"
+          cmake -S firmware/card_rp2350 -B build-card -DPICO_BOARD=pico2 -DCMAKE_BUILD_TYPE=Release
+          cmake --build build-card --parallel 4
+          arm-none-eabi-size build-card/saturn16_card.elf
+
+      - name: Master (Teensy core from GitHub)
+        run: bash firmware/master_teensy/ci_build.sh "$RUNNER_TEMP/teensy"
+
+      - name: Upload firmware
+        uses: actions/upload-artifact@v7
+        with:
+          name: Saturn16-firmware
+          path: |
+            build-card/saturn16_card.uf2
+            build-card/saturn16_card.elf
+            ${{ runner.temp }}/teensy/saturn16_master.hex

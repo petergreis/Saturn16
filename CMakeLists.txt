@@ -29,6 +29,11 @@ if(SATURN16_BUILD_TESTS)
     target_link_libraries(protocol_test PRIVATE saturn_engine)
     add_executable(saturn_render tools/voicing/saturn_render.cpp)
     target_link_libraries(saturn_render PRIVATE saturn_engine)
+    # Hardware firmware (master + 8 voice cards) running together in a simulation
+    add_executable(firmware_test firmware/sim/firmware_test.cpp
+        firmware/core/MasterController.cpp firmware/core/PatchStore.cpp
+        firmware/core/VoiceCard.cpp firmware/core/Autotune.cpp)
+    target_link_libraries(firmware_test PRIVATE saturn_engine)
 endif()
 
 if(NOT SATURN16_BUILD_PLUGIN)

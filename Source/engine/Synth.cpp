@@ -1,5 +1,6 @@
 // Saturn 16 - voice engine implementation
 #include "Synth.h"
+#include "VoiceMath.h"
 
 namespace saturn
 {
@@ -8,14 +9,6 @@ namespace
 {
     constexpr int kControlBlock = 64; // internal samples per control-rate update
 
-    inline float noteToHz (float note) { return 440.0f * std::exp2 ((note - 69.0f) / 12.0f); }
-
-    inline float rangeOctaves (int range) { return (float) (range - 1); } // 16'=-1, 8'=0, 4'=+1, 2'=+2
-
-    inline float envTime (float seconds, bool keyFollow, int note)
-    {
-        return keyFollow ? seconds * std::exp2 (-(float) (note - 60) / 24.0f) : seconds;
-    }
 }
 
 //==============================================================================
@@ -65,6 +58,16 @@ void Voice::release()
     env2.gateOff();
 }
 
+void Voice::advanceControl (int numSamples, const Patch& p)
+{
+    if (! env2.active())
+        return;
+    // One envelope step standing in for numSamples: only used to know when voices go idle.
+    const float rate = sampleRate / (float) std::max (1, numSamples);
+    env2.process (envTime (p.env2.attack, p.env2.keyFollow, note), envTime (p.env2.decay, p.env2.keyFollow, note),
+                  p.env2.sustain, envTime (p.env2.release, p.env2.keyFollow, note), rate);
+}
+
 void Voice::kill()
 {
     gate = false;
@@ -111,9 +114,7 @@ void Voice::render (float* left, float* right, int numSamples,
     const float baseNote = pitchNote + detune + gc.bendSemitones + vibrato;
     const float note1 = baseNote + 12.0f * rangeOctaves (p.vco1Range) + drift1 + (mod1 ? lfoPitch : 0.0f);
     const float note2 = baseNote + 12.0f * rangeOctaves (p.vco2Range) + p.vco2Fine / 100.0f + drift2 + (mod2 ? lfoPitch : 0.0f);
-    // Cross mod depth: peak deviation of VCO-1 is 30x - 0.9x^2 semitones with VCO-2's sine
-    // (peak 0.84) as the source, exponential FM (Jup-8 V: 2.9 st at 0.1, 14.5 at 0.5, 28 at 1.0)
-    const float crossModOctaves = (30.0f * p.crossMod - 0.9f * p.crossMod * p.crossMod) / (12.0f * 0.84f);
+    const float xmodOct = crossModOctaves (p.crossMod);
 
     const int keyNote = note;
     const float a1 = envTime (p.env1.attack,  p.env1.keyFollow, keyNote);
@@ -151,12 +152,12 @@ void Voice::render (float* left, float* right, int numSamples,
         // VCO-2 first, because it frequency-modulates VCO-1
         // LOW FREQ: VCO-2 leaves the keyboard and runs as a sub-audio source, 7.7 Hz at 8'
         // (Jup-8 V measurement); range, fine tune and modulation still apply.
-        float hz2 = p.vco2LowFreq ? noteToHz (note2 - baseNote + 60.0f + (mod2 ? envPitch : 0.0f)) * (7.7f / 261.626f)
-                                  : noteToHz (note2 + (mod2 ? envPitch : 0.0f));
+        float hz2 = noteToHz (p.vco2LowFreq ? note2 - baseNote + 60.0f + kLowFreqOffsetSemitones + (mod2 ? envPitch : 0.0f)
+                                            : note2 + (mod2 ? envPitch : 0.0f));
         const float dt2 = std::min (hz2, nyquistLimit) / fs;
 
         float hz1 = noteToHz (note1 + (mod1 ? envPitch : 0.0f));
-        hz1 *= std::exp2 (crossModOctaves * osc2Last); // Cross Mod: exponential FM from VCO-2
+        hz1 *= std::exp2 (xmodOct * osc2Last); // Cross Mod: exponential FM from VCO-2
         const float dt1 = std::min (hz1, nyquistLimit) / fs;
 
         // Pulse width
@@ -317,7 +318,7 @@ void Synth::startVoice (int first, int last, int note, float velocity, int part,
 
     const float from = (global.glideSeconds > 0.001f && lastNote[(size_t) part] >= 0) ? (float) lastNote[(size_t) part] : -1.0f;
     voices[(size_t) chosen].start (note, velocity, part, ++ageCounter, from, detune);
-    if (sink != nullptr) sink->voiceStarted (chosen, note, velocity, part, detune);
+    if (sink != nullptr) sink->voiceStarted (chosen, note, velocity, part, detune, from);
 }
 
 void Synth::startUnison (int note, float velocity)
@@ -330,7 +331,7 @@ void Synth::startUnison (int note, float velocity)
         const float detune = spread * unisonDetune / 100.0f;
         const float from = (global.glideSeconds > 0.001f && lastNote[0] >= 0) ? (float) lastNote[0] : -1.0f;
         voices[(size_t) i].start (note, velocity, 0, ++ageCounter, from, detune);
-        if (sink != nullptr) sink->voiceStarted (i, note, velocity, 0, detune);
+        if (sink != nullptr) sink->voiceStarted (i, note, velocity, 0, detune, from);
     }
     lastNote[0] = note;
     unisonNote = note;
@@ -514,7 +515,8 @@ void Synth::renderOversampled (float* left, float* right, int numSamples)
     }
 }
 
-void Synth::render (float* left, float* right, int numSamples)
+template <typename Process>
+void Synth::runClocked (int numSamples, Process&& process)
 {
     int pos = 0;
     while (pos < numSamples)
@@ -525,7 +527,7 @@ void Synth::render (float* left, float* right, int numSamples)
 
         if (n > 0)
         {
-            renderOversampled (left + pos, right + pos, n);
+            process (pos, n);
             arp.advance (n);
             pos += n;
         }
@@ -541,13 +543,33 @@ void Synth::render (float* left, float* right, int numSamples)
             }
             if (count == 0 && n == 0)
             {
-                // Nothing fired although an event was due: render one sample to make progress.
-                renderOversampled (left + pos, right + pos, 1);
+                // Nothing fired although an event was due: advance one sample to make progress.
+                process (pos, 1);
                 arp.advance (1);
                 ++pos;
             }
         }
     }
+}
+
+void Synth::render (float* left, float* right, int numSamples)
+{
+    runClocked (numSamples, [this, left, right] (int pos, int n) { renderOversampled (left + pos, right + pos, n); });
+}
+
+void Synth::runControl (int numSamples)
+{
+    runClocked (numSamples, [this] (int, int n)
+    {
+        for (int start = 0; start < n; start += kControlBlock)
+        {
+            const int m = std::min (kControlBlock, n - start);
+            updateLfo (0, m * oversample);
+            updateLfo (1, m * oversample);
+            for (auto& v : voices)
+                v.advanceControl (m * oversample, patches[(size_t) v.getPart()]);
+        }
+    });
 }
 
 } // namespace saturn

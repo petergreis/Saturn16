@@ -18,6 +18,25 @@ int main()
     Saturn16Processor proc;
     auto& presets = proc.presets;
 
+    // The firmware's normalise/denormalise (Parameters.h) must match the plugin's JUCE ranges,
+    // because the hardware bus carries normalised values.
+    {
+        int bad = 0;
+        for (int i = 0; i < saturn::P::count; ++i)
+        {
+            auto* param = proc.apvts.getParameter (juce::String ("u_") + saturn::kPartParams[i].id);
+            for (float x : { 0.0f, 0.1f, 0.25f, 0.5f, 0.77f, 1.0f })
+            {
+                const float juceValue = param->convertFrom0to1 (x);
+                const float ours = saturn::denormalise (saturn::kPartParams[i], x);
+                if (std::abs (juceValue - ours) > 1.0e-4f * std::max (1.0f, std::abs (juceValue)))
+                    { ++bad; std::printf ("  %s at %.2f: JUCE %g, firmware %g\n", saturn::kPartParams[i].id, x, juceValue, ours); }
+                if (std::abs (param->convertTo0to1 (juceValue) - saturn::normalise (saturn::kPartParams[i], juceValue)) > 1.0e-4f) ++bad;
+            }
+        }
+        CHECK (bad == 0);
+    }
+
     // Factory patch loads into the chosen part only
     CHECK (presets.getNumPatches() >= 12);
     presets.loadPatch (1, 5); // "Deep Bass" into Lower

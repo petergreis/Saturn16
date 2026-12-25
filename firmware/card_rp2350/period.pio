@@ -1,0 +1,36 @@
+; Saturn 16 voice card - VCO period counter (one state machine per oscillator).
+;
+; Waits for a rising edge, then counts down X in 2-cycle loops until the next rising edge and
+; pushes the count. Period in system clock cycles = 2 * count + kPioOverheadCycles.
+; Every other period is measured (the next edge is used to re-arm), which is fine for averaging.
+
+.program period
+.wrap_target
+    mov x, ~null            ; x = 0xFFFFFFFF
+    wait 0 pin 0
+    wait 1 pin 0            ; rising edge: start
+high:
+    jmp x-- high_next       ; 2 cycles per loop while the input is high
+high_next:
+    jmp pin high
+low:
+    jmp pin done            ; input high again: one full period
+    jmp x-- low             ; 2 cycles per loop while the input is low
+done:
+    mov isr, ~x             ; count = ~x
+    push noblock
+.wrap
+
+% c-sdk {
+static inline void period_program_init (PIO pio, uint sm, uint offset, uint pin)
+{
+    pio_sm_config c = period_program_get_default_config (offset);
+    sm_config_set_in_pins (&c, pin);
+    sm_config_set_jmp_pin (&c, pin);
+    sm_config_set_fifo_join (&c, PIO_FIFO_JOIN_RX);
+    pio_gpio_init (pio, pin);
+    pio_sm_set_consecutive_pindirs (pio, sm, pin, 1, false);
+    pio_sm_init (pio, sm, offset, &c);
+    pio_sm_set_enabled (pio, sm, true);
+}
+%}

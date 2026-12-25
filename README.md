@@ -153,7 +153,7 @@ some generators). Copy them to your plugin folder to use them in a DAW:
 | Option | Default | Effect |
 | --- | --- | --- |
 | `SATURN16_BUILD_PLUGIN` | `ON` | Build the JUCE plugin. Turn off to build the engine alone, without downloading JUCE |
-| `SATURN16_BUILD_TESTS` | `ON` | Build `render_test` and `protocol_test` |
+| `SATURN16_BUILD_TESTS` | `ON` | Build `render_test`, `protocol_test` and `firmware_test` |
 | `SATURN16_SNAPSHOT` | `OFF` | Build the developer tools `ui_snapshot` (renders the panel to a PNG) and `plugin_smoke` (plugin-level test) |
 | `SATURN16_CLAP` | `OFF` | Also build a CLAP plugin via clap-juce-extensions (not yet verified with JUCE 9) |
 
@@ -163,8 +163,12 @@ some generators). Copy them to your plugin folder to use them in a DAW:
   writes a WAV file. It fails on silence, invalid samples or stuck voices.
 - `protocol_test` checks the hardware bus protocol: round trips, CRC errors, resync, and that
   the engine's voice events arrive as bus messages.
+- `firmware_test` runs the hardware firmware, the master and all 8 voice cards, on your computer
+  with simulated VCOs: parameters, notes, key modes, the LFO, autotune, bus errors, the patch bank
+  and bus load. Pass it `"tests/data/Jup-8 Bank Encore.syx"` to include the Jupiter-8 import.
 - `plugin_smoke` (with `-DSATURN16_SNAPSHOT=ON`) checks patches, user patch and performance files,
-  and audio from the full plugin.
+  Jupiter-8 import, MIDI learn, that the firmware's parameter ranges match the plugin's, and audio
+  from the full plugin.
 
 The engine tests need no JUCE:
 
@@ -173,6 +177,7 @@ cmake -B build-engine -DSATURN16_BUILD_PLUGIN=OFF
 cmake --build build-engine
 ./build-engine/render_test demo.wav
 ./build-engine/protocol_test
+./build-engine/firmware_test "tests/data/Jup-8 Bank Encore.syx"
 ```
 
 ## Troubleshooting
@@ -193,11 +198,13 @@ flag: `xattr -dr com.apple.quarantine "<path to plugin>"`.
 
 ```
 Source/
-  engine/              Framework-free voice engine (shared with the hardware later)
+  engine/              Framework-free voice engine (shared with the hardware firmware)
     Patch.h            One part's settings, modelled on the Jupiter-8 panel
     Dsp.h              Oscillator core, IR3109-style filter, envelopes, decimator
     Arpeggiator.h      Arpeggiator with internal, host and MIDI clock
-    Synth.h / .cpp     Voices, voice assignment, key modes, unison, glide, oversampling
+    Synth.h / .cpp     Voices, voice assignment, key modes, unison, glide, oversampling;
+                       control-only mode for the hardware master
+    VoiceMath.h        Pitch, envelope and cross-mod helpers shared with the voice cards
   protocol/
     VoiceBus.h         Master-to-voice-card bus protocol (see docs/voice-bus-protocol.md)
   ui/
@@ -205,11 +212,18 @@ Source/
     RackPanel.*        The rack-mount front panel
   Parameters.h         Parameter tables and conversion to engine patches
   PresetManager.*      Factory and user patches, performances
+  EncoreJP8.h          Jupiter-8 patch decoder (Encore JP8MK .syx)
   PluginProcessor.*    JUCE plugin wrapper: parameters, MIDI, transport, state
   PluginEditor.*       Hosts and scales the panel
-tests/                 render_test, protocol_test, plugin_smoke, ui_snapshot
-docs/                  Hardware bus protocol
-.github/workflows/     CI: builds and tests macOS, Windows and Linux on every push
+tests/                 render_test, protocol_test, plugin_smoke, ui_snapshot; data/ sample bank
+firmware/              Hardware firmware (see firmware/README.md)
+  core/                Board-independent logic: master controller, voice card, autotune
+  card_rp2350/         Voice card board layer (Pico SDK)
+  master_teensy/       Master board layer (Teensy 4.1, Arduino / PlatformIO)
+  sim/                 Master + 8 cards + simulated VCOs, run as firmware_test
+tools/voicing/         Measurement rig used to voice the engine against Jup-8 V
+docs/                  Hardware bus protocol, firmware architecture
+.github/workflows/     CI: builds and tests macOS, Windows and Linux, and builds both firmwares
 ```
 
 Sound parameters exist once per part, with an id prefix of `u_` (Upper) or `l_` (Lower), for
@@ -225,7 +239,7 @@ on) have no prefix; see `kGlobalParams` in `Source/Parameters.h`.
 | 3 | Rack-mount panel | Done |
 | 4 | Patch and performance memories | Done: factory and user patches, performance files, DAW programs |
 | 5 | Unison, portamento, velocity and aftertouch routing | Done |
-| 6 | Hardware bus protocol | Defined and tested in software; hardware return path still open |
+| 6 | Hardware bus protocol | Done, including the card reply line (shared UART); used by the firmware |
 
 Also done:
 
@@ -235,10 +249,15 @@ Also done:
   is within 20 cents and the resonance peak within about 1.5 dB of the reference.
 - **Jupiter-8 patch import** from Encore JP8MK .syx dumps
 - **MIDI learn** for every panel control
+- **Hardware firmware** for the Teensy 4.1 master and the RP2350 voice cards: same engine and
+  protocol as the plugin, 10 kHz CVs, autotune, SD patch bank, MIDI and USB MIDI.
+  Builds for both boards in CI and runs as a full-system simulation
+  ([architecture](docs/firmware-architecture.md), [build and flash](firmware/README.md))
 
 Next up:
 
-- Firmware for the master and voice cards, built on the same engine and protocol
+- Hardware phase 2 (schematics) and 3 (front panel); the firmware's CV scaling and pin
+  assignments are provisional until then
 - Re-run the voicing jobs against a real Jupiter-8 or MKS-80 when one is available
 
 ## Notes

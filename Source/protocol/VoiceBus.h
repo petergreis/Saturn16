@@ -6,6 +6,7 @@
 //   crc8    CRC-8/ATM (poly 0x07, init 0x00) over card, type, length and payload
 #pragma once
 
+#include <algorithm>
 #include <array>
 #include <cstdint>
 #include <cmath>
@@ -22,16 +23,40 @@ constexpr int kVoicesPerCard = 2;
 
 enum class Type : uint8_t
 {
-    NoteOn      = 0x01, // voice, note, velocity(0-127), part, detune cents (int16)
+    NoteOn      = 0x01, // voice, note, velocity(0-127), part, detune cents (int16), glide-from note (0xFF none)
     NoteOff     = 0x02, // voice
     Param       = 0x10, // part, param index, value (uint16, 0..65535 normalised)
     Global      = 0x11, // id, value (int16)
     Lfo         = 0x20, // part, value (int16, -32767..32767)
     TuneStart   = 0x30, // (no payload)
     TuneResult  = 0x31, // card -> master: voice, oscillator, status, cents error (int16)
-    Ping        = 0x40, // sequence
-    Pong        = 0x41, // card -> master: sequence, firmware version
+    Ping        = 0x40, // sequence; the card answers with its queued replies, then Pong
+    Pong        = 0x41, // card -> master: sequence, firmware version, status flags
 };
+
+// Global ids (Type::Global): one int16 value each.
+enum class Global : uint8_t
+{
+    PitchBend     = 0,  // cents
+    ModWheel      = 1,  // 0..32767
+    Pressure      = 2,  // channel aftertouch, 0..32767
+    GlideMs       = 3,  // portamento time in ms
+    VelToVcf      = 4,  // 0..32767
+    VelToVca      = 5,
+    AtToVcf       = 6,
+    AtToVca       = 7,
+    AtToVibrato   = 8,
+    MasterTune    = 9,  // cents
+    AllVoicesOff  = 10, // value ignored: every envelope to idle at once
+};
+
+// Pong status flags
+constexpr uint8_t kStatusTuned     = 0x01; // a valid pitch calibration is loaded
+constexpr uint8_t kStatusTuning    = 0x02; // autotune is running
+constexpr uint8_t kStatusCrcErrors = 0x04; // bus CRC errors since the last Pong
+
+// TuneResult status
+enum class TuneStatus : uint8_t { Ok = 0, OutOfRange = 1, NoSignal = 2 };
 
 struct Message
 {
@@ -75,12 +100,13 @@ public:
         writer (f.data(), 5 + length);
     }
 
-    void noteOn (int voice, int note, float velocity, int part, float detuneSemitones)
+    void noteOn (int voice, int note, float velocity, int part, float detuneSemitones, float fromNote = -1.0f)
     {
         const int16_t cents = (int16_t) std::lround (detuneSemitones * 100.0f);
+        const uint8_t from = fromNote >= 0.0f ? (uint8_t) std::clamp ((int) std::lround (fromNote), 0, 127) : 0xFF;
         const uint8_t p[] = { (uint8_t) (voice % kVoicesPerCard), (uint8_t) note,
                               (uint8_t) std::lround (std::clamp (velocity, 0.0f, 1.0f) * 127.0f), (uint8_t) part,
-                              (uint8_t) (cents & 0xFF), (uint8_t) ((cents >> 8) & 0xFF) };
+                              (uint8_t) (cents & 0xFF), (uint8_t) ((cents >> 8) & 0xFF), from };
         send ((uint8_t) (voice / kVoicesPerCard), Type::NoteOn, p, (int) sizeof (p));
     }
 
@@ -105,9 +131,30 @@ public:
         send (kBroadcast, Type::Lfo, p, 3);
     }
 
+    void global (Global id, int value)
+    {
+        const int16_t v = (int16_t) std::clamp (value, -32768, 32767);
+        const uint8_t p[] = { (uint8_t) id, (uint8_t) (v & 0xFF), (uint8_t) ((v >> 8) & 0xFF) };
+        send (kBroadcast, Type::Global, p, 3);
+    }
+
     void tuneStart() { send (kBroadcast, Type::TuneStart, nullptr, 0); }
 
     void ping (uint8_t card, uint8_t sequence) { send (card, Type::Ping, &sequence, 1); }
+
+    // Card -> master replies (card = the sending card's id)
+    void tuneResult (uint8_t card, int localVoice, int osc, TuneStatus status, float errorCents)
+    {
+        const int16_t e = (int16_t) std::clamp ((int) std::lround (errorCents * 10.0f), -32768, 32767); // 0.1 cent
+        const uint8_t p[] = { (uint8_t) localVoice, (uint8_t) osc, (uint8_t) status, (uint8_t) (e & 0xFF), (uint8_t) ((e >> 8) & 0xFF) };
+        send (card, Type::TuneResult, p, 5);
+    }
+
+    void pong (uint8_t card, uint8_t sequence, uint8_t version, uint8_t status)
+    {
+        const uint8_t p[] = { sequence, version, status };
+        send (card, Type::Pong, p, 3);
+    }
 
 private:
     Writer writer;
@@ -168,8 +215,8 @@ class SynthBridge : public VoiceEventSink
 {
 public:
     explicit SynthBridge (Encoder& e) : encoder (e) {}
-    void voiceStarted (int voice, int note, float velocity, int part, float detune) override
-        { encoder.noteOn (voice, note, velocity, part, detune); }
+    void voiceStarted (int voice, int note, float velocity, int part, float detune, float fromNote) override
+        { encoder.noteOn (voice, note, velocity, part, detune, fromNote); }
     void voiceReleased (int voice) override { encoder.noteOff (voice); }
 
 private:

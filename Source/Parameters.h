@@ -3,6 +3,7 @@
 // with an id prefix of "u_" or "l_".
 #pragma once
 
+#include <cmath>
 #include "engine/Patch.h"
 
 namespace saturn
@@ -134,6 +135,36 @@ inline constexpr ParamDesc kGlobalParams[G::count] =
 inline constexpr double kArpDivisionBeats[6] = { 1.0, 0.5, 1.0 / 3.0, 0.25, 1.0 / 6.0, 0.125 };
 
 // Converts raw parameter values (in P order) into an engine Patch.
+// Normalised (0..1) <-> real parameter values, identical to the plugin's JUCE ranges
+// (NormalisableRange with setSkewForCentre; choices, switches and ints step evenly).
+// The hardware bus carries normalised values, so the voice cards use these too.
+inline float denormalise (const ParamDesc& d, float v01)
+{
+    v01 = v01 < 0.0f ? 0.0f : (v01 > 1.0f ? 1.0f : v01);
+    if (d.kind == Kind::Bool)
+        return v01 >= 0.5f ? 1.0f : 0.0f;                           // as juce::AudioParameterBool
+    if (d.kind != Kind::Float)
+        return d.min + std::nearbyint (v01 * (d.max - d.min));    // ties to even, like juce::roundToInt
+    if (d.skewCentre > 0.0f)
+    {
+        const float skew = std::log (0.5f) / std::log ((d.skewCentre - d.min) / (d.max - d.min));
+        if (v01 > 0.0f) v01 = std::exp (std::log (v01) / skew);
+    }
+    return d.min + (d.max - d.min) * v01;
+}
+
+inline float normalise (const ParamDesc& d, float value)
+{
+    float v = (value - d.min) / (d.max - d.min);
+    v = v < 0.0f ? 0.0f : (v > 1.0f ? 1.0f : v);
+    if (d.kind == Kind::Float && d.skewCentre > 0.0f && v > 0.0f)
+    {
+        const float skew = std::log (0.5f) / std::log ((d.skewCentre - d.min) / (d.max - d.min));
+        v = std::exp (std::log (v) * skew);
+    }
+    return v;
+}
+
 inline Patch patchFromValues (const float* v)
 {
     auto i = [v] (int idx) { return (int) (v[idx] + 0.5f); };

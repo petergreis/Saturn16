@@ -41,6 +41,27 @@ int main()
         CHECK (got[5].type == bus::Type::Ping && got[5].card == 3 && got[5].payload[0] == 42);
     }
 
+    // 1b. Messages added for the hardware: glide-from note, globals, card replies
+    {
+        wire.clear();
+        enc.noteOn (0, 64, 1.0f, 0, 0.0f, 60.0f);
+        enc.global (bus::Global::PitchBend, -150);
+        enc.tuneResult (6, 1, 0, bus::TuneStatus::NoSignal, -0.34f);
+        enc.pong (6, 9, 1, bus::kStatusTuned);
+        std::vector<bus::Message> more;
+        bus::Decoder d2 ([&] (const bus::Message& m) { more.push_back (m); });
+        d2.feed (wire.data(), (int) wire.size());
+        CHECK (more.size() == 4);
+        if (more.size() == 4)
+        {
+            CHECK (more[0].length == 7 && more[0].payload[6] == 60);
+            CHECK (more[1].type == bus::Type::Global && more[1].payload[0] == (uint8_t) bus::Global::PitchBend && more[1].i16 (1) == -150);
+            CHECK (more[2].type == bus::Type::TuneResult && more[2].card == 6 && more[2].payload[0] == 1
+                   && more[2].payload[2] == (uint8_t) bus::TuneStatus::NoSignal && more[2].i16 (3) == -3);
+            CHECK (more[3].type == bus::Type::Pong && more[3].payload[0] == 9 && more[3].payload[2] == bus::kStatusTuned);
+        }
+    }
+
     // 2. A corrupted byte is rejected, and the decoder recovers for the next frame
     {
         std::vector<uint8_t> w2;

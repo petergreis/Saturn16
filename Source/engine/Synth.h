@@ -47,7 +47,8 @@ struct GlobalControl
 struct VoiceEventSink
 {
     virtual ~VoiceEventSink() = default;
-    virtual void voiceStarted (int voice, int note, float velocity, int part, float detuneSemitones) = 0;
+    // fromNote: note to glide from (portamento), or -1 for none
+    virtual void voiceStarted (int voice, int note, float velocity, int part, float detuneSemitones, float fromNote) = 0;
     virtual void voiceReleased (int voice) = 0;
 };
 
@@ -58,6 +59,9 @@ public:
     void start (int note, float velocity, int part, uint32_t age, float fromNote, float detuneSemitones);
     void release();
     void kill();
+    // Control-only mode (hardware master): advances ENV-2 so voice allocation knows when the
+    // voice has gone idle, without rendering audio.
+    void advanceControl (int numSamples, const Patch& p);
 
     bool isActive() const  { return env2.active(); }
     bool isGateOn() const  { return gate; }
@@ -132,6 +136,14 @@ public:
     // Renders (replaces) numSamples into left/right.
     void render (float* left, float* right, int numSamples);
 
+    // Control-only mode for the hardware master: runs the arpeggiator, LFOs, voice assignment
+    // and envelope timing for numSamples (at the prepared sample rate) without making audio.
+    // Voice events go to the event sink.
+    void runControl (int numSamples);
+
+    // Current LFO value of a part, -1..1 (broadcast to the voice cards by the master).
+    float getLfo (int part) const { return partControl[(size_t) part].lfo; }
+
     int activeVoiceCount() const;
 
 private:
@@ -143,6 +155,7 @@ private:
     bool arpTakes (int note) const;
     void renderOversampled (float* left, float* right, int numSamples);
     void renderVoices (float* left, float* right, int numSamples);
+    template <typename Process> void runClocked (int numSamples, Process&& process);
     void updateLfo (int part, int numSamples);
 
     float sampleRate = 48000.0f;
