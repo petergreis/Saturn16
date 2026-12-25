@@ -10,9 +10,23 @@ It is the software twin of the **Saturn 16 rack**, a planned 16-voice analog har
 The sound engine is plain C++ with no framework dependency, so the same voice-assignment,
 envelope and patch code can later run on the hardware's microcontrollers.
 
-> **Status: v0.1, early development.** The engine plays and every parameter is automatable,
-> but the editor is still JUCE's generic slider panel and the filter has not been voiced
-> against real hardware yet.
+> **Status: v0.1, early development.** The engine plays and every parameter is automatable.
+> The editor is a functional parameter view with an on-screen keyboard; the real Saturn 16
+> panel and the filter voicing are still to come.
+
+## Trying it out
+
+You don't need a DAW. Build it (see below) and open the standalone app:
+
+```sh
+open "build/Saturn16_artefacts/Release/Standalone/Saturn 16.app"
+```
+
+- Play the on-screen keyboard with the mouse, or click it and use your computer keys
+  (A W S E D F T G Y H U J K play C4 to C5).
+- Choose your audio output, or a MIDI keyboard, under **Options → Audio/MIDI Settings**.
+- Edit sounds on the **Upper**, **Lower** and **Global** tabs. Set **Key Mode** to Dual or
+  Split on the Global tab to hear both parts.
 
 ## Features
 
@@ -80,7 +94,7 @@ Install the dependencies (Ubuntu/Debian):
 ```sh
 sudo apt-get install build-essential cmake ninja-build libasound2-dev libjack-jackd2-dev \
   libfreetype-dev libfontconfig1-dev libx11-dev libxcomposite-dev libxcursor-dev \
-  libxext-dev libxinerama-dev libxrandr-dev libxrender-dev libglu1-mesa-dev mesa-common-dev
+  libxext-dev libxinerama-dev libxi-dev libxrandr-dev libxrender-dev libglu1-mesa-dev mesa-common-dev
 ```
 
 Then:

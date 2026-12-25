@@ -1,4 +1,5 @@
 #include "PluginProcessor.h"
+#include "PluginEditor.h"
 
 namespace
 {
@@ -125,6 +126,9 @@ void Saturn16Processor::processBlock (juce::AudioBuffer<float>& buffer, juce::Mi
     juce::ScopedNoDenormals noDenormals;
     updateEngineFromParameters();
 
+    // Merge notes played on the on-screen keyboard into the incoming MIDI.
+    keyboardState.processNextMidiBuffer (midi, 0, buffer.getNumSamples(), true);
+
     auto* left  = buffer.getWritePointer (0);
     auto* right = buffer.getWritePointer (1);
     const int numSamples = buffer.getNumSamples();
@@ -155,8 +159,8 @@ void Saturn16Processor::processBlock (juce::AudioBuffer<float>& buffer, juce::Mi
 //==============================================================================
 juce::AudioProcessorEditor* Saturn16Processor::createEditor()
 {
-    // Placeholder: a generic slider editor until the Saturn 16 panel is designed.
-    return new juce::GenericAudioProcessorEditor (*this);
+    // Functional editor with an on-screen keyboard; the full Saturn 16 panel comes later.
+    return new Saturn16Editor (*this);
 }
 
 void Saturn16Processor::getStateInformation (juce::MemoryBlock& destData)

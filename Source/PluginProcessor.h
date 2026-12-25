@@ -1,6 +1,6 @@
 #pragma once
 
-#include <juce_audio_processors/juce_audio_processors.h>
+#include <juce_audio_utils/juce_audio_utils.h>
 #include "engine/Synth.h"
 #include "Parameters.h"
 
@@ -35,6 +35,7 @@ public:
     void setStateInformation (const void* data, int sizeInBytes) override;
 
     juce::AudioProcessorValueTreeState apvts;
+    juce::MidiKeyboardState keyboardState; // on-screen keyboard in the editor
 
 private:
     static juce::AudioProcessorValueTreeState::ParameterLayout createLayout();
