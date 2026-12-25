@@ -72,6 +72,66 @@ int main()
     CHECK (juce::roundToInt (paramValue (proc, "keyMode")) == 2);
     perf.deleteFile();
 
+    // MIDI learn: arm a slot, the next CC is learned, later CCs move the parameter of the
+    // part selected on the panel; the map survives a state save/restore.
+    {
+        proc.setRateAndBufferSizeDetails (48000.0, 256);
+        proc.prepareToPlay (48000.0, 256);
+        juce::AudioBuffer<float> buf (2, 256);
+        auto sendCC = [&] (int cc, int value)
+        {
+            juce::MidiBuffer midi;
+            midi.addEvent (juce::MidiMessage::controllerEvent (1, cc, value), 0);
+            buf.clear();
+            proc.processBlock (buf, midi);
+        };
+        auto& learn = proc.midiLearn;
+        learn.clearAll();
+        const int slot = learn.slotForKey ("vcfCutoff");
+        CHECK (slot >= 0);
+        learn.arm (slot);
+        sendCC (74, 10);                       // learned, not applied
+        CHECK (learn.ccForSlot (slot) == 74);
+        CHECK (learn.getArmedSlot() == -1);
+        learn.setEditPart (0);
+        sendCC (74, 127);
+        CHECK (std::abs (proc.apvts.getParameter ("u_vcfCutoff")->getValue() - 1.0f) < 0.001f);
+        learn.setEditPart (1);
+        sendCC (74, 0);
+        CHECK (std::abs (proc.apvts.getParameter ("l_vcfCutoff")->getValue()) < 0.001f);
+        CHECK (std::abs (proc.apvts.getParameter ("u_vcfCutoff")->getValue() - 1.0f) < 0.001f);
+
+        // Relearning the same slot moves it to the new CC
+        learn.arm (slot);
+        sendCC (71, 64);
+        CHECK (learn.ccForSlot (slot) == 71);
+
+        // A global (performance) parameter
+        const int arpSlot = learn.slotForKey ("arpOn");
+        learn.arm (arpSlot);
+        sendCC (20, 0);
+        sendCC (20, 127);
+        CHECK (proc.apvts.getParameter ("arpOn")->getValue() > 0.5f);
+        sendCC (20, 0);
+
+        // Channel-mode messages (all notes off) cannot be learned
+        learn.arm (slot);
+        sendCC (123, 0);
+        CHECK (learn.ccForSlot (slot) == 71);
+        learn.disarm();
+
+        // Save and restore
+        juce::MemoryBlock blob;
+        proc.getStateInformation (blob);
+        learn.clearAll();
+        CHECK (learn.ccForSlot (slot) == -1);
+        proc.setStateInformation (blob.getData(), (int) blob.getSize());
+        CHECK (learn.ccForSlot (slot) == 71);
+        CHECK (learn.ccForSlot (arpSlot) == 20);
+        learn.clearAll();
+        learn.setEditPart (0);
+    }
+
     // Audio: arpeggiator on, hold a chord for one second
     proc.apvts.getParameter ("keyMode")->setValueNotifyingHost (0.0f);
     proc.apvts.getParameter ("arpOn")->setValueNotifyingHost (1.0f);

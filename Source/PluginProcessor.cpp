@@ -65,6 +65,10 @@ Saturn16Processor::Saturn16Processor()
 
     for (int g = 0; g < saturn::G::count; ++g)
         globalParams[(size_t) g] = apvts.getRawParameterValue (saturn::kGlobalParams[g].id);
+
+    // MIDI learn: start from the user's default map; a saved project overrides it.
+    midiLearn.init (apvts);
+    midiLearn.loadDefault (getMidiMapFile());
 }
 
 bool Saturn16Processor::isBusesLayoutSupported (const BusesLayout& layouts) const
@@ -125,6 +129,10 @@ void Saturn16Processor::updateEngineFromParameters()
 
 void Saturn16Processor::handleMidi (const juce::MidiMessage& m)
 {
+    // Learned controllers take priority over the built-in CC handling below.
+    if (m.isController() && midiLearn.handleController (m.getControllerNumber(), m.getControllerValue()))
+        return;
+
     if (m.isNoteOn())
         synth.noteOn (m.getNoteNumber(), m.getFloatVelocity());
     else if (m.isNoteOff())
@@ -211,7 +219,10 @@ juce::AudioProcessorEditor* Saturn16Processor::createEditor()
 
 void Saturn16Processor::getStateInformation (juce::MemoryBlock& destData)
 {
-    if (auto xml = apvts.copyState().createXml())
+    auto state = apvts.copyState();
+    state.removeChild (state.getChildWithName (saturn::MidiLearn::kTreeType), nullptr);
+    state.appendChild (midiLearn.toValueTree(), nullptr);
+    if (auto xml = state.createXml())
         copyXmlToBinary (*xml, destData);
 }
 
@@ -219,7 +230,12 @@ void Saturn16Processor::setStateInformation (const void* data, int sizeInBytes)
 {
     if (auto xml = getXmlFromBinary (data, sizeInBytes))
         if (xml->hasTagName (apvts.state.getType()))
+        {
             apvts.replaceState (juce::ValueTree::fromXml (*xml));
+            const auto map = apvts.state.getChildWithName (saturn::MidiLearn::kTreeType);
+            if (map.isValid())
+                midiLearn.fromValueTree (map);
+        }
 }
 
 //==============================================================================

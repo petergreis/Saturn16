@@ -5,6 +5,7 @@
 #include <juce_audio_utils/juce_audio_utils.h>
 #include "Theme.h"
 #include "../PresetManager.h"
+#include "../MidiLearn.h"
 
 namespace saturn::ui
 {
@@ -52,6 +53,7 @@ class PanelButton : public juce::Button
 public:
     explicit PanelButton (const juce::String& buttonText) : juce::Button (buttonText) {}
     void paintButton (juce::Graphics&, bool highlighted, bool down) override;
+    bool lit = false; // latched state, e.g. MIDI learn active
 };
 
 //==============================================================================
@@ -80,14 +82,18 @@ struct SectionSpec
 };
 
 //==============================================================================
-class RackPanel : public juce::Component
+class RackPanel : public juce::Component,
+                  private juce::Timer
 {
 public:
     static constexpr int kWidth  = 1400;
     static constexpr int kHeight = 830;
 
     RackPanel (juce::AudioProcessorValueTreeState& state, juce::MidiKeyboardState& keyboardState,
-               PresetManager& presets);
+               PresetManager& presets, MidiLearn& midiLearn);
+
+    // Called on the message thread after a MIDI mapping is learned or cleared.
+    std::function<void()> onMidiMapChanged;
     ~RackPanel() override;
 
     void paint (juce::Graphics&) override;
@@ -139,6 +145,32 @@ private:
     std::unique_ptr<juce::FileChooser> fileChooser;
     std::unique_ptr<PatchBrowser> browser;
     void toggleBrowser();
+
+    // MIDI learn
+    struct LearnTarget { juce::Component* component; juce::String key; juce::String label; };
+    struct LearnOverlay : public juce::Component
+    {
+        explicit LearnOverlay (RackPanel& p) : owner (p) {}
+        void paint (juce::Graphics& g) override { owner.paintLearnOverlay (g); }
+        void mouseDown (const juce::MouseEvent& e) override { owner.learnClick (e); }
+        bool hitTest (int x, int y) override { return owner.overlayTakesClick (x, y); }
+        RackPanel& owner;
+    };
+    void buildLearnTargets();
+    void setLearnMode (bool on);
+    void paintLearnOverlay (juce::Graphics&);
+    void learnClick (const juce::MouseEvent&);
+    bool overlayTakesClick (int x, int y) const;
+    const LearnTarget* targetAt (juce::Point<int>) const;
+    void timerCallback() override;
+
+    MidiLearn& midiLearn;
+    std::vector<LearnTarget> learnTargets;
+    LearnOverlay learnOverlay { *this };
+    PanelButton learnButton { "MIDI LEARN" }, clearMapButton { "CLEAR ALL" };
+    bool learnMode = false;
+    uint32_t seenMapChanges = 0;
+    int blink = 0;
     juce::Slider splitKnob, driftKnob, volumeKnob;
     std::unique_ptr<juce::SliderParameterAttachment> splitAttachment, driftAttachment, volumeAttachment;
 

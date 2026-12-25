@@ -16,6 +16,27 @@ int main (int argc, char** argv)
     auto& p = dynamic_cast<Saturn16Processor&> (*processor);
     for (int n : { 60, 64, 67 }) p.keyboardState.noteOn (1, n, 1.0f);
 
+    // Optional third argument "learn": MIDI learn mode with a few mappings.
+    if (argc > 3 && juce::String (argv[3]) == "learn")
+    {
+        auto& learn = dynamic_cast<Saturn16Processor&> (*processor).midiLearn;
+        for (auto [key, cc] : { std::pair<const char*, int> { "vcfCutoff", 74 }, { "resonance", 71 },
+                                { "env2Attack", 73 }, { "arpOn", 20 } })
+        {
+            learn.arm (learn.slotForKey (key));
+            learn.handleController (cc, 0);
+        }
+        learn.arm (learn.slotForKey ("lfoRate"));
+        std::function<void (juce::Component&)> click = [&] (juce::Component& c)
+        {
+            if (auto* b = dynamic_cast<juce::Button*> (&c); b != nullptr && b->getButtonText() == "MIDI LEARN" && b->onClick)
+                b->onClick();
+            for (auto* child : c.getChildren()) click (*child);
+        };
+        click (*editor);
+        learn.arm (learn.slotForKey ("lfoRate")); // setLearnMode disarms; arm again for the picture
+    }
+
     // Optional third argument "browser": open the patch browser before the snapshot.
     if (argc > 3 && juce::String (argv[3]) == "browser")
     {

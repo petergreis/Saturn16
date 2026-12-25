@@ -4,6 +4,7 @@
 #include "engine/Synth.h"
 #include "Parameters.h"
 #include "PresetManager.h"
+#include "MidiLearn.h"
 
 class Saturn16Processor : public juce::AudioProcessor
 {
@@ -39,6 +40,8 @@ public:
     juce::AudioProcessorValueTreeState apvts;
     juce::MidiKeyboardState keyboardState; // on-screen keyboard in the editor
     saturn::PresetManager presets { apvts };
+    saturn::MidiLearn midiLearn;
+    juce::File getMidiMapFile() const { return presets.getUserFolder().getChildFile ("MIDI Map.xml"); }
 
     int getActiveVoiceCount() const { return activeVoices.load(); }
 

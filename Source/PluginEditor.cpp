@@ -4,8 +4,9 @@ using saturn::ui::RackPanel;
 
 Saturn16Editor::Saturn16Editor (Saturn16Processor& p)
     : AudioProcessorEditor (p),
-      panel (p.apvts, p.keyboardState, p.presets)
+      panel (p.apvts, p.keyboardState, p.presets, p.midiLearn)
 {
+    panel.onMidiMapChanged = [&p] { p.midiLearn.saveDefault (p.getMidiMapFile()); };
     addAndMakeVisible (panel);
 
     const double aspect = (double) RackPanel::kWidth / (double) RackPanel::kHeight;

@@ -39,7 +39,12 @@ void PanelButton::paintButton (juce::Graphics& g, bool highlighted, bool down)
     g.setGradientFill (juce::ColourGradient (down ? juce::Colour (0xff2a2a2d) : juce::Colour (0xff47474c), r.getX(), r.getY(),
                                              juce::Colour (0xff2a2a2d), r.getX(), r.getBottom(), false));
     g.fillRoundedRectangle (r, 2.5f);
-    g.setColour (highlighted ? Colours::amber : Colours::legend);
+    if (lit)
+    {
+        g.setColour (Colours::amber);
+        g.drawRoundedRectangle (r.reduced (0.5f), 2.5f, 1.5f);
+    }
+    g.setColour (highlighted || lit ? Colours::amber : Colours::legend);
     g.setFont (legendFont (9.5f));
     g.drawText (getButtonText(), r, juce::Justification::centred, false);
 }
@@ -195,8 +200,9 @@ namespace
 
 //==============================================================================
 RackPanel::RackPanel (juce::AudioProcessorValueTreeState& s, juce::MidiKeyboardState& keyboardState,
-                      PresetManager& presetManager)
-    : state (s), presets (presetManager), keyboard (keyboardState, juce::MidiKeyboardComponent::horizontalKeyboard)
+                      PresetManager& presetManager, MidiLearn& learn)
+    : state (s), presets (presetManager), midiLearn (learn),
+      keyboard (keyboardState, juce::MidiKeyboardComponent::horizontalKeyboard)
 {
     setLookAndFeel (&panelLookAndFeel);
     buildSections();
@@ -244,6 +250,20 @@ RackPanel::RackPanel (juce::AudioProcessorValueTreeState& s, juce::MidiKeyboardS
     keyboard.setKeyPressBaseOctave (5);    // computer key A = middle C
     keyboard.setOctaveForMiddleC (4);
     addAndMakeVisible (keyboard);
+
+    // MIDI learn
+    buildLearnTargets();
+    addChildComponent (learnOverlay);
+    addAndMakeVisible (learnButton);
+    addChildComponent (clearMapButton);
+    learnButton.onClick = [this] { setLearnMode (! learnMode); };
+    clearMapButton.onClick = [this]
+    {
+        midiLearn.clearAll();
+        showValue ("MIDI LEARN", "ALL MAPPINGS CLEARED");
+    };
+    seenMapChanges = midiLearn.getChangeCount();
+    startTimerHz (15);
 
     attachPart (0);
     setSize (kWidth, kHeight);
@@ -339,6 +359,7 @@ juce::RangedAudioParameter* RackPanel::paramFor (const juce::String& suffix) con
 void RackPanel::attachPart (int part)
 {
     currentPart = part;
+    midiLearn.setEditPart (part);
     upperButton.lit = (part == 0);
     lowerButton.lit = (part == 1);
     upperButton.repaint();
@@ -491,6 +512,13 @@ void RackPanel::resized()
     const int kw = knobArea.getWidth() / 3;
     for (auto* k : { &splitKnob, &driftKnob, &volumeKnob })
         k->setBounds (knobArea.removeFromLeft (kw).withTrimmedTop (4).withTrimmedBottom (18).reduced (14, 0));
+
+    // MIDI learn buttons under the key mode switch
+    auto learnRow = juce::Rectangle<int> (keyMode.getX(), keyMode.getBottom() + 8, 300, 20);
+    learnButton.setBounds (learnRow.removeFromLeft (100));
+    learnRow.removeFromLeft (8);
+    clearMapButton.setBounds (learnRow.removeFromLeft (84));
+    learnOverlay.setBounds (getLocalBounds().withTrimmedBottom (drawerArea.getHeight()));
 
     // Keyboard drawer
     auto keys = drawerArea.reduced (kEar + 14, 14).withTrimmedTop (4);
@@ -687,6 +715,164 @@ void RackPanel::paint (juce::Graphics& g)
     g.setFont (legendFont (9.5f));
     g.drawText ("PLAY WITH THE MOUSE, OR CLICK THE KEYS AND USE A W S E D F T G Y H U J K",
                 drawerArea.withTrimmedLeft (kEar + 14).withHeight (18).translated (0, 2), juce::Justification::centredLeft);
+}
+
+//==============================================================================
+// MIDI learn
+
+void RackPanel::buildLearnTargets()
+{
+    learnTargets.clear();
+    for (size_t i = 0; i < faders.size(); ++i)
+        learnTargets.push_back ({ faders[i].slider.get(), faders[i].suffix,
+                                  juce::String (sections[(size_t) faderSection[i]].spec.title) + " " + faders[i].label });
+    for (size_t i = 0; i < choices.size(); ++i)
+        learnTargets.push_back ({ choices[i].group.get(), choices[i].suffix,
+                                  juce::String (sections[(size_t) choiceSection[i]].spec.title) + " "
+                                  + (choices[i].title.isNotEmpty() ? choices[i].title : choices[i].suffix.toUpperCase()) });
+    for (size_t i = 0; i < toggles.size(); ++i)
+        learnTargets.push_back ({ toggles[i].button.get(), toggles[i].suffix,
+                                  juce::String (sections[(size_t) toggleSection[i]].spec.title) + " " + toggles[i].button->getButtonText() });
+    learnTargets.push_back ({ &keyMode, "keyMode", "KEY MODE" });
+    learnTargets.push_back ({ &splitKnob, "splitPoint", "SPLIT POINT" });
+    learnTargets.push_back ({ &driftKnob, "drift", "ANALOG DRIFT" });
+    learnTargets.push_back ({ &volumeKnob, "volume", "VOLUME" });
+}
+
+void RackPanel::setLearnMode (bool on)
+{
+    learnMode = on;
+    learnButton.lit = on;
+    learnButton.repaint();
+    clearMapButton.setVisible (on);
+    midiLearn.disarm();
+    if (on)
+    {
+        if (browser->isVisible()) browser->setVisible (false);
+        learnOverlay.setVisible (true);
+        learnOverlay.toFront (false);
+        learnButton.toFront (false);
+        clearMapButton.toFront (false);
+        showValue ("MIDI LEARN", "CLICK A CONTROL, THEN MOVE A KNOB");
+    }
+    else
+    {
+        learnOverlay.setVisible (false);
+        showPatch();
+    }
+}
+
+bool RackPanel::overlayTakesClick (int x, int y) const
+{
+    const juce::Point<int> p (x, y);
+    return ! learnButton.getBounds().contains (p) && ! clearMapButton.getBounds().contains (p);
+}
+
+const RackPanel::LearnTarget* RackPanel::targetAt (juce::Point<int> p) const
+{
+    for (const auto& t : learnTargets)
+        if (t.component->getBounds().expanded (3).contains (p))
+            return &t;
+    return nullptr;
+}
+
+void RackPanel::learnClick (const juce::MouseEvent& e)
+{
+    const auto* t = targetAt (e.getEventRelativeTo (this).getPosition());
+    if (t == nullptr) return;
+    const int slot = midiLearn.slotForKey (t->key);
+    if (slot < 0) return;
+
+    if (e.mods.isPopupMenu())
+    {
+        midiLearn.clearSlot (slot);
+        showValue ("MIDI LEARN", "CLEARED " + t->label);
+    }
+    else if (midiLearn.getArmedSlot() == slot)
+    {
+        midiLearn.disarm();
+        showValue ("MIDI LEARN", "CLICK A CONTROL, THEN MOVE A KNOB");
+    }
+    else
+    {
+        midiLearn.arm (slot);
+        showValue ("LEARN " + t->label, "MOVE A CONTROLLER NOW");
+    }
+    learnOverlay.repaint();
+}
+
+void RackPanel::timerCallback()
+{
+    const auto changes = midiLearn.getChangeCount();
+    if (changes != seenMapChanges)
+    {
+        seenMapChanges = changes;
+        if (learnMode && midiLearn.getArmedSlot() < 0 && midiLearn.getLastLearnedCC() >= 0)
+        {
+            const int cc = midiLearn.getLastLearnedCC();
+            for (const auto& t : learnTargets)
+                if (midiLearn.ccForSlot (midiLearn.slotForKey (t.key)) == cc)
+                    showValue ("MIDI LEARN", "CC " + juce::String (cc) + " -> " + t.label);
+        }
+        if (onMidiMapChanged) onMidiMapChanged();
+        learnOverlay.repaint();
+    }
+    if (learnMode && midiLearn.getArmedSlot() >= 0)
+    {
+        blink = (blink + 1) % 10;
+        learnOverlay.repaint();
+    }
+}
+
+void RackPanel::paintLearnOverlay (juce::Graphics& g)
+{
+    g.setColour (juce::Colours::black.withAlpha (0.45f));
+    g.fillRect (faceArea);
+
+    const int armed = midiLearn.getArmedSlot();
+    for (const auto& t : learnTargets)
+    {
+        const int slot = midiLearn.slotForKey (t.key);
+        const int cc = midiLearn.ccForSlot (slot);
+        auto r = t.component->getBounds().toFloat().expanded (3.0f);
+
+        if (slot == armed)
+        {
+            const float a = blink < 5 ? 1.0f : 0.45f;
+            g.setColour (Colours::amber.withAlpha (0.18f * a));
+            g.fillRoundedRectangle (r, 4.0f);
+            g.setColour (Colours::amber.withAlpha (a));
+            g.drawRoundedRectangle (r, 4.0f, 2.5f);
+        }
+        else if (cc >= 0)
+        {
+            g.setColour (Colours::amber.withAlpha (0.8f));
+            g.drawRoundedRectangle (r, 4.0f, 1.5f);
+        }
+        else
+        {
+            g.setColour (Colours::legend.withAlpha (0.25f));
+            g.drawRoundedRectangle (r, 4.0f, 1.0f);
+        }
+
+        if (cc >= 0)
+        {
+            const juce::String text = "CC" + juce::String (cc);
+            auto badge = juce::Rectangle<float> (0.0f, 0.0f, 34.0f, 14.0f)
+                             .withCentre ({ r.getCentreX(), r.getY() + 1.0f });
+            g.setColour (Colours::amber);
+            g.fillRoundedRectangle (badge, 3.0f);
+            g.setColour (juce::Colours::black);
+            g.setFont (legendFont (9.0f));
+            g.drawText (text, badge, juce::Justification::centred, false);
+        }
+    }
+
+    g.setColour (Colours::amber);
+    g.setFont (legendFont (11.0f));
+    g.drawText ("MIDI LEARN: CLICK A CONTROL AND MOVE A KNOB  |  RIGHT-CLICK CLEARS  |  "
+                "CONTROLS FOLLOW THE PANEL UPPER / LOWER SWITCH",
+                faceArea.withTrimmedTop (faceArea.getHeight() - 14).translated (0, -2), juce::Justification::centred);
 }
 
 } // namespace saturn::ui

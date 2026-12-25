@@ -114,7 +114,7 @@ void PatchBrowser::paintListBoxItem (int row, juce::Graphics& g, int width, int 
 
     g.setFont (legendFont (9.5f));
     g.setColour (Colours::legendDim);
-    const juce::String tag = juce::String (factory ? "FACTORY" : "USER") + (current ? "  \xe2\x80\xa2  LOADED" : "");
+    const juce::String tag = juce::String (factory ? "FACTORY" : "USER") + (current ? "  |  LOADED" : "");
     g.drawText (tag, width - 150, 0, 138, height, juce::Justification::centredRight);
 }
 
@@ -223,7 +223,7 @@ void PatchBrowser::paint (juce::Graphics& g)
     g.drawText ("PATCH LIBRARY", 18, 10, 300, 26, juce::Justification::centredLeft);
     g.setColour (Colours::legendDim);
     g.setFont (legendFont (10.5f));
-    g.drawText (juce::String ("LOADS INTO ") + (part == 0 ? "UPPER" : "LOWER") + "  \xc2\xb7  "
+    g.drawText (juce::String ("LOADS INTO ") + (part == 0 ? "UPPER" : "LOWER") + "  |  "
                 + juce::String (presets.getNumPatches()) + " PATCHES",
                 200, 10, 400, 26, juce::Justification::centredLeft);
     g.setColour (Colours::amber);

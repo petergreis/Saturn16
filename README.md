@@ -32,6 +32,11 @@ open "build/Saturn16_artefacts/Release/Standalone/Saturn 16.app"
   your own patches (deleted patches go to the Trash). **SAVE** stores the current part as a
   user patch; **LOAD PERF / SAVE PERF** store everything (both parts and all global settings).
 - Turn on the arpeggiator with **ARPEGGIO ON**, then hold a chord.
+- **MIDI LEARN** (under KEY MODE): click a control, then move a knob on your controller. Learned
+  controls show their CC number; right-click one to clear it, or use **CLEAR ALL**. Sound controls
+  follow the PANEL UPPER / LOWER switch, so one knob edits whichever part you are working on.
+  Mappings are saved with your project and as the default for new instances
+  (`MIDI Map.xml` in the user folder).
 
 ## Features
 
@@ -68,6 +73,7 @@ open "build/Saturn16_artefacts/Release/Standalone/Saturn 16.app"
 
 - 12 factory patches, plus user patches you save from the panel
 - Patch library browser with search, rename and delete
+- MIDI learn for every panel control
 - Performances: whole-instrument snapshots saved as files
 - Patches appear as programs in your DAW; all settings are saved with your project
 - User files live in `~/Library/Application Support/Saturn 16/` (macOS),
@@ -217,7 +223,6 @@ on) have no prefix; see `kGlobalParams` in `Source/Parameters.h`.
 Next up:
 
 - Voice the filter and envelopes against recordings of a Jupiter-8 or MKS-80
-- MIDI learn for the panel controls
 - Firmware for the master and voice cards, built on the same engine and protocol
 
 ## Notes

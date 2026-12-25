@@ -62,6 +62,7 @@ target_sources(Saturn16 PRIVATE
     Source/PluginProcessor.cpp
     Source/PluginEditor.cpp
     Source/PresetManager.cpp
+    Source/MidiLearn.cpp
     Source/ui/RackPanel.cpp
     Source/ui/PatchBrowser.cpp)
 
@@ -88,6 +89,7 @@ if(SATURN16_SNAPSHOT)
         Source/PluginProcessor.cpp
         Source/PluginEditor.cpp
         Source/PresetManager.cpp
+        Source/MidiLearn.cpp
         Source/ui/RackPanel.cpp
     Source/ui/PatchBrowser.cpp)
     target_compile_definitions(ui_snapshot PRIVATE
@@ -101,6 +103,7 @@ if(SATURN16_SNAPSHOT)
         Source/PluginProcessor.cpp
         Source/PluginEditor.cpp
         Source/PresetManager.cpp
+        Source/MidiLearn.cpp
         Source/ui/RackPanel.cpp
     Source/ui/PatchBrowser.cpp)
     target_compile_definitions(plugin_smoke PRIVATE
