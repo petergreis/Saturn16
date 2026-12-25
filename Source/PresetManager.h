@@ -35,6 +35,11 @@ public:
     Result deleteUserPatch (int index);
     juce::File getUserPatchFile (int index) const;
 
+    // Imports every patch of an Encore JP8MK (Jupiter-8 MIDI retrofit) .syx dump as user
+    // patches named "<file name> 001" ... Re-importing the same file replaces those patches.
+    // Returns the number of patches imported (0 if the file is not an Encore JP-8 dump).
+    int importEncoreSysex (const juce::File& file);
+
     int getCurrentIndex (int part) const;
     juce::String getCurrentPatchName (int part) const;
 
@@ -53,6 +58,7 @@ public:
 private:
     void applyValues (int part, const std::map<juce::String, float>& values);
     void setCurrent (int part, int index, const juce::String& name);
+    bool writePatchFile (const juce::String& name, const std::map<juce::String, float>& values);
     static juce::String prefix (int part) { return part == 0 ? "u_" : "l_"; }
 
     juce::AudioProcessorValueTreeState& state;

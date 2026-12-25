@@ -1,5 +1,6 @@
 #include "PresetManager.h"
 #include "Parameters.h"
+#include "EncoreJP8.h"
 
 namespace saturn
 {
@@ -263,6 +264,42 @@ PresetManager::Result PresetManager::deleteUserPatch (int index)
             setCurrent (part, -1, name);
     refreshUserPatches();
     return Result::ok;
+}
+
+bool PresetManager::writePatchFile (const juce::String& name, const std::map<juce::String, float>& values)
+{
+    juce::XmlElement xml ("SaturnPatch");
+    xml.setAttribute ("name", name);
+    xml.setAttribute ("version", 1);
+    for (const auto& d : kPartParams)
+    {
+        const auto it = values.find (d.id);
+        auto* e = xml.createNewChildElement ("Param");
+        e->setAttribute ("id", d.id);
+        e->setAttribute ("value", (double) (it != values.end() ? it->second : d.def));
+    }
+    getPatchFolder().createDirectory();
+    return xml.writeTo (getPatchFolder().getChildFile (name + kPatchExtension));
+}
+
+int PresetManager::importEncoreSysex (const juce::File& file)
+{
+    juce::MemoryBlock data;
+    if (! file.loadFileAsData (data)) return 0;
+
+    const auto patches = encore::parseSysex (static_cast<const uint8_t*> (data.getData()), data.getSize());
+    const auto base = juce::File::createLegalFileName (file.getFileNameWithoutExtension()).trim();
+    int count = 0;
+    for (const auto& p : patches)
+    {
+        std::map<juce::String, float> values;
+        for (const auto& [id, v] : p.values)
+            values[juce::String (id)] = v;
+        const auto name = base + " " + juce::String (p.number + 1).paddedLeft ('0', 3);
+        if (writePatchFile (name, values)) ++count;
+    }
+    if (count > 0) refreshUserPatches();
+    return count;
 }
 
 int PresetManager::getCurrentIndex (int part) const

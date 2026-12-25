@@ -9,6 +9,7 @@ namespace saturn::ui
 {
 
 class PatchBrowser : public juce::Component,
+                     public juce::FileDragAndDropTarget,
                      private juce::ListBoxModel
 {
 public:
@@ -27,6 +28,12 @@ public:
     void resized() override;
     bool keyPressed (const juce::KeyPress&) override;
 
+    // Drop Encore JP8MK .syx dumps onto the browser to import them.
+    bool isInterestedInFileDrag (const juce::StringArray& files) override;
+    void filesDropped (const juce::StringArray& files, int x, int y) override;
+    void fileDragEnter (const juce::StringArray&, int, int) override { dragOver = true; repaint(); }
+    void fileDragExit (const juce::StringArray&) override { dragOver = false; repaint(); }
+
 private:
     int getNumRows() override { return filtered.size(); }
     void paintListBoxItem (int row, juce::Graphics&, int width, int height, bool selected) override;
@@ -40,6 +47,8 @@ private:
     void renameSelected();
     void deleteSelected();
     void showMessage (const juce::String& text);
+    void importFiles (const juce::Array<juce::File>& files);
+    void chooseImportFile();
 
     PresetManager& presets;
     int part = 0;
@@ -48,8 +57,10 @@ private:
     juce::TextEditor search;
     juce::ListBox list { "patches", this };
     PanelButton loadButton { "LOAD" }, renameButton { "RENAME" }, deleteButton { "DELETE" },
-                folderButton { "SHOW FOLDER" }, closeButton { "CLOSE" };
+                folderButton { "SHOW FOLDER" }, importButton { "IMPORT .SYX" }, closeButton { "CLOSE" };
     juce::String message;
+    bool dragOver = false;
+    std::unique_ptr<juce::FileChooser> chooser;
 
     JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR (PatchBrowser)
 };

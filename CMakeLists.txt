@@ -107,7 +107,8 @@ if(SATURN16_SNAPSHOT)
         Source/ui/RackPanel.cpp
     Source/ui/PatchBrowser.cpp)
     target_compile_definitions(plugin_smoke PRIVATE
-        JucePlugin_Name="Saturn 16" JUCE_WEB_BROWSER=0 JUCE_USE_CURL=0)
+        JucePlugin_Name="Saturn 16" JUCE_WEB_BROWSER=0 JUCE_USE_CURL=0
+        SATURN16_TEST_DATA="${CMAKE_CURRENT_SOURCE_DIR}/tests/data")
     target_link_libraries(plugin_smoke PRIVATE saturn_engine juce::juce_audio_utils
         juce::juce_recommended_config_flags)
 endif()

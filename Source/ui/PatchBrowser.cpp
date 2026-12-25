@@ -23,8 +23,9 @@ PatchBrowser::PatchBrowser (PresetManager& p) : presets (p)
     list.setOutlineThickness (1);
     addAndMakeVisible (list);
 
-    for (auto* b : { &loadButton, &renameButton, &deleteButton, &folderButton, &closeButton })
+    for (auto* b : { &loadButton, &renameButton, &deleteButton, &folderButton, &importButton, &closeButton })
         addAndMakeVisible (b);
+    importButton.onClick = [this] { chooseImportFile(); };
     loadButton.onClick   = [this] { loadSelected(); };
     renameButton.onClick = [this] { renameSelected(); };
     deleteButton.onClick = [this] { deleteSelected(); };
@@ -208,6 +209,53 @@ void PatchBrowser::deleteSelected()
     }), true);
 }
 
+bool PatchBrowser::isInterestedInFileDrag (const juce::StringArray& files)
+{
+    for (const auto& f : files)
+        if (f.endsWithIgnoreCase (".syx")) return true;
+    return false;
+}
+
+void PatchBrowser::filesDropped (const juce::StringArray& files, int, int)
+{
+    dragOver = false;
+    juce::Array<juce::File> list;
+    for (const auto& f : files)
+        if (f.endsWithIgnoreCase (".syx")) list.add (juce::File (f));
+    importFiles (list);
+}
+
+void PatchBrowser::chooseImportFile()
+{
+    chooser = std::make_unique<juce::FileChooser> ("Import Jupiter-8 patches (Encore .syx)",
+                                                   juce::File::getSpecialLocation (juce::File::userHomeDirectory), "*.syx");
+    chooser->launchAsync (juce::FileBrowserComponent::openMode | juce::FileBrowserComponent::canSelectFiles
+                          | juce::FileBrowserComponent::canSelectMultipleItems,
+                          [this] (const juce::FileChooser& fc) { importFiles (fc.getResults()); });
+}
+
+void PatchBrowser::importFiles (const juce::Array<juce::File>& files)
+{
+    if (files.isEmpty()) { repaint(); return; }
+    int total = 0;
+    juce::StringArray rejected;
+    for (const auto& f : files)
+    {
+        const int n = presets.importEncoreSysex (f);
+        if (n > 0) total += n; else rejected.add (f.getFileName());
+    }
+    refresh();
+    if (onLibraryChanged) onLibraryChanged();
+
+    juce::String text;
+    if (total > 0) text << "Imported " << total << " Jupiter-8 patch" << (total == 1 ? "" : "es");
+    if (rejected.size() > 0)
+        text << (text.isEmpty() ? "" : "  |  ") << "Not an Encore JP-8 dump: " << rejected.joinIntoString (", ");
+    if (total > 0 && files.size() == 1)
+        search.setText (juce::File::createLegalFileName (files[0].getFileNameWithoutExtension()).trim(), true);
+    showMessage (text);
+}
+
 void PatchBrowser::paint (juce::Graphics& g)
 {
     auto r = getLocalBounds().toFloat();
@@ -229,11 +277,21 @@ void PatchBrowser::paint (juce::Graphics& g)
     g.setColour (Colours::amber);
     g.fillRect (18.0f, 38.0f, r.getWidth() - 36.0f, 2.0f);
 
+    if (dragOver)
+    {
+        g.setColour (Colours::amber.withAlpha (0.12f));
+        g.fillRoundedRectangle (r.reduced (4.0f), 6.0f);
+        g.setColour (Colours::amber);
+        g.drawRoundedRectangle (r.reduced (4.0f), 6.0f, 2.0f);
+        g.setFont (legendFont (14.0f));
+        g.drawText ("DROP AN ENCORE JUPITER-8 .SYX DUMP TO IMPORT IT", getLocalBounds(), juce::Justification::centred);
+    }
+
     if (message.isNotEmpty())
     {
         g.setColour (Colours::amber);
         g.setFont (juce::FontOptions (13.0f));
-        g.drawText (message, 18, getHeight() - 38, getWidth() - 560, 28, juce::Justification::centredLeft, true);
+        g.drawText (message, 18, getHeight() - 38, getWidth() - 680, 28, juce::Justification::centredLeft, true);
     }
 }
 
@@ -255,6 +313,8 @@ void PatchBrowser::resized()
     loadButton.setBounds (buttons.removeFromRight (90));
     buttons.removeFromRight (8);
     folderButton.setBounds (buttons.removeFromRight (110));
+    buttons.removeFromRight (8);
+    importButton.setBounds (buttons.removeFromRight (110));
 }
 
 } // namespace saturn::ui

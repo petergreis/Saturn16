@@ -31,6 +31,12 @@ open "build/Saturn16_artefacts/Release/Standalone/Saturn 16.app"
   type to search, double-click (or Enter) to load into the current part, and rename or delete
   your own patches (deleted patches go to the Trash). **SAVE** stores the current part as a
   user patch; **LOAD PERF / SAVE PERF** store everything (both parts and all global settings).
+- **Jupiter-8 patches**: in BROWSE, click **IMPORT .SYX** (or drop files onto the list) to load
+  a patch dump from a real Jupiter-8 fitted with the Encore Electronics JP8MK MIDI kit. Each of
+  the 128 patches becomes a user patch named after the file (`My Bank 001` ... `My Bank 128`);
+  importing the same file again replaces them. The JP-8 does not store names. Effects of the
+  sliders follow the Jupiter-8 specification ranges, so treat imported sounds as a close start
+  rather than a bit-exact copy. A sample bank is in `tests/data`.
 - Turn on the arpeggiator with **ARPEGGIO ON**, then hold a chord.
 - **MIDI LEARN** (under KEY MODE): click a control, then move a knob on your controller. Learned
   controls show their CC number; right-click one to clear it, or use **CLEAR ALL**. Sound controls

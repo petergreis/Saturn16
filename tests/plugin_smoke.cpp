@@ -132,6 +132,44 @@ int main()
         learn.setEditPart (0);
     }
 
+    // Encore JP8MK .syx import: a 128-patch Jupiter-8 bank becomes 128 user patches
+    {
+        const juce::File syx (juce::String (SATURN16_TEST_DATA) + "/Jup-8 Bank Encore.syx");
+        CHECK (syx.existsAsFile());
+        CHECK (presets.importEncoreSysex (syx) == 128);
+        int found = -1, count = 0;
+        for (int i = 0; i < presets.getNumPatches(); ++i)
+            if (presets.getPatchName (i).startsWith ("Jup-8 Bank Encore "))
+            {
+                ++count;
+                if (presets.getPatchName (i) == "Jup-8 Bank Encore 001") found = i;
+            }
+        CHECK (count == 128);
+        CHECK (found >= 0);
+        presets.loadPatch (0, found);
+        // Patch 1: cutoff 0x5A, VCO-1 pulse, VCO-2 saw, both VCOs at 16'/8'
+        CHECK (std::abs (paramValue (proc, "u_vcfCutoff") - 90.0f / 255.0f) < 0.002f);
+        CHECK (juce::roundToInt (paramValue (proc, "u_vco1Wave")) == 2);
+        CHECK (juce::roundToInt (paramValue (proc, "u_vco2Wave")) == 1);
+        CHECK (juce::roundToInt (paramValue (proc, "u_vco2Range")) == 1);
+        // Re-importing replaces rather than duplicates
+        CHECK (presets.importEncoreSysex (syx) == 128);
+        count = 0;
+        for (int i = 0; i < presets.getNumPatches(); ++i)
+            if (presets.getPatchName (i).startsWith ("Jup-8 Bank Encore ")) ++count;
+        CHECK (count == 128);
+        // Not an Encore dump
+        const auto junk = juce::File::getSpecialLocation (juce::File::tempDirectory).getChildFile ("junk.syx");
+        junk.replaceWithData ("\xF0\x41\x10\xF7", 4);
+        CHECK (presets.importEncoreSysex (junk) == 0);
+        junk.deleteFile();
+        // Clean up
+        for (int i = presets.getNumPatches(); --i >= 0;)
+            if (presets.getPatchName (i).startsWith ("Jup-8 Bank Encore "))
+                presets.deleteUserPatch (i);
+        presets.loadPatch (0, 0);
+    }
+
     // Audio: arpeggiator on, hold a chord for one second
     proc.apvts.getParameter ("keyMode")->setValueNotifyingHost (0.0f);
     proc.apvts.getParameter ("arpOn")->setValueNotifyingHost (1.0f);
