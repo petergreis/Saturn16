@@ -21,6 +21,17 @@ SOD123 = "Diode_SMD:D_SOD-123"
 SOT23 = "Package_TO_SOT_SMD:SOT-23"
 AXIAL = "Resistor_THT:R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal"
 
+# Standard-library symbols whose KiCad 7 drawing differs from newer KiCad versions are kept in the
+# project library too, so the schematic always matches its library (no "symbol mismatch" in ERC).
+_std = kigen.SymbolSource()
+COPIED = {"Audio:AS3340": "AS3340", "Device:R_Potentiometer_Trim": "R_Potentiometer_Trim",
+          "Reference_Voltage:LM4040DBZ-10": "LM4040DBZ-10"}
+extra = []
+for lid, name in COPIED.items():
+    t, _ = _std.tree(lid)
+    t[1] = ("str", name)
+    extra.append(kigen.symlib.dump(t))
+mklib.EXTRA_SYMBOLS = extra
 mklib.write_lib(os.path.join(OUT, "Saturn16.kicad_sym"))
 mklib.write_pico_footprint(os.path.join(OUT, "Saturn16.pretty"))
 src = kigen.SymbolSource(os.path.join(OUT, "Saturn16.kicad_sym"))
@@ -64,7 +75,7 @@ class Grid:
         """Trimmer used as a variable resistor: pin 1 = a, pins 2 and 3 joined."""
         y = self._row() + 1.27
         ref = self.refs("RV")
-        p = self.s.add("Device:R_Potentiometer_Trim", ref, value, self.x, y, rot=90, footprint=TRIM)
+        p = self.s.add("Saturn16:R_Potentiometer_Trim", ref, value, self.x, y, rot=90, footprint=TRIM)
         for pin, net in (("1", a), ("3", wiper_and_end)):
             if net in kigen.Sheet.POWER: self.s.power(p, pin, net)
             else: self.s.label(p, pin, net)
@@ -113,7 +124,7 @@ def voice_sheet(v):
              "14": n + "RS", "15": n + "FCI", "13": n + "LFI", "11": n + "CAP", "9": n + "SSI",
              "7": None, "5": n + "PW", "4": n + "PULSE", "8": n + "SAWRAW", "10": n + "TRIRAW",
              "6": None if k == 1 else "VCO2_SYNC_IN"}
-        ic(s, refs, "Audio:AS3340", "AS3340", x0 + 10, 72, m, SO16, f"VCO-{k}")
+        ic(s, refs, "Saturn16:AS3340", "AS3340", x0 + 10, 72, m, SO16, f"VCO-{k}")
         gr = Grid(s, refs, x0 + 85, 42)
         gr.title("Supply and temperature compensation")
         gr.R("820", n + "VEE", "-15V", "VEE from -15 V; the on-chip 7.4 V zener sets about -6.5 V")
@@ -424,7 +435,7 @@ def power_sheet():
     gr.C("10u", "+5VA", "GND", "regulator output", fp=C1206)
 
     s.text("-10 V reference (VCO offsets, filter CV offsets)", 140, 165, 1.8, True)
-    ic(s, refs, "Reference_Voltage:LM4040DBZ-10", "LM4040-10", 160, 185, {"1": "GND", "2": "-10V"}, SOT23, "shunt reference")
+    ic(s, refs, "Saturn16:LM4040DBZ-10", "LM4040-10", 160, 185, {"1": "GND", "2": "-10V"}, SOT23, "shunt reference")
     p = s.add("power:PWR_FLAG", "#FLG05", "PWR_FLAG", 180, 200); s.power(p, "1", "-10V"); FLAGS.append("-10V")
     gr = Grid(s, refs, 210, 178)
     gr.R("4.99k", "-15V", "-10V", "1 mA bias")

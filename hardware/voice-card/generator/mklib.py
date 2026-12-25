@@ -70,10 +70,12 @@ syms.append(symbol("RaspberryPi_Pico2", "A", "Pico 2", "Saturn16:RaspberryPi_Pic
     "https://datasheets.raspberrypi.com/pico/pico-2-datasheet.pdf",
     "Raspberry Pi Pico 2 (RP2350A) module on two 1x20 sockets", pico_left, pico_right, width=20.32))
 
+EXTRA_SYMBOLS = []   # copies of standard symbols, set by build.py
+
 def write_lib(path):
     with open(path, "w") as fh:
         fh.write("(kicad_symbol_lib (version 20220914) (generator saturn16_mklib)\n")
-        fh.write("\n".join(syms))
+        fh.write("\n".join(syms + ["  " + e for e in EXTRA_SYMBOLS]))
         fh.write("\n)\n")
 
 def write_pico_footprint(folder):

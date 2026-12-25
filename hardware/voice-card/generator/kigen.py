@@ -107,6 +107,8 @@ class Sheet:
 
     # -- placement
     def add(self, lib_id, ref, value, x, y, rot=0, unit=1, footprint="", **fields):
+        # symbol origins on the 2.54 mm grid, so every pin lands on KiCad's connection grid
+        x, y = round(x / GRID) * GRID, round(y / GRID) * GRID
         p = Part(self, lib_id, ref, value, x, y, rot, unit, footprint, fields)
         self.parts.append(p)
         self.lib_ids.add(lib_id)
@@ -226,7 +228,7 @@ class Sheet:
         for p in self.parts:
             u = uid(self.filename, "s", p.ref, p.unit)
             fields = [("Reference", p.ref, -4.5), ("Value", p.value, 4.5), ("Footprint", p.footprint, None), ("Datasheet", p.fields.pop("datasheet", "~"), None)]
-            two_pin = p.lib_id in ("Device:R", "Device:C", "Device:C_Polarized", "Diode:1N4148W", "Device:D_Schottky", "Device:R_Potentiometer_Trim")
+            two_pin = p.lib_id in ("Device:R", "Device:C", "Device:C_Polarized", "Diode:1N4148W", "Device:D_Schottky", "Saturn16:R_Potentiometer_Trim")
             props = []
             for k2, v, dy in fields:
                 hide = " hide" if dy is None else ""
