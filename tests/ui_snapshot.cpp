@@ -1,0 +1,28 @@
+// Renders the Saturn 16 editor to a PNG, for checking the panel layout without a DAW.
+// Usage: ui_snapshot out.png [width]
+#include "../Source/PluginProcessor.h"
+
+int main (int argc, char** argv)
+{
+    juce::ScopedJuceInitialiser_GUI init;
+    const juce::String outPath = argc > 1 ? argv[1] : "saturn16_panel.png";
+    const int width = argc > 2 ? juce::String (argv[2]).getIntValue() : 1400;
+
+    std::unique_ptr<juce::AudioProcessor> processor (createPluginFilter());
+    std::unique_ptr<juce::AudioProcessorEditor> editor (processor->createEditorAndMakeActive());
+    editor->setSize (width, juce::roundToInt (width * 690.0 / 1400.0));
+
+    // Show a few notes held on the on-screen keyboard.
+    auto& p = dynamic_cast<Saturn16Processor&> (*processor);
+    for (int n : { 60, 64, 67 }) p.keyboardState.noteOn (1, n, 1.0f);
+
+    auto image = editor->createComponentSnapshot (editor->getLocalBounds(), true, 1.0f);
+    juce::File file = juce::File::getCurrentWorkingDirectory().getChildFile (outPath);
+    file.deleteFile();
+    juce::FileOutputStream out (file);
+    juce::PNGImageFormat().writeImageToStream (image, out);
+    std::printf ("wrote %s (%dx%d)\n", file.getFullPathName().toRawUTF8(), image.getWidth(), image.getHeight());
+    processor->editorBeingDeleted (editor.get());
+    editor.reset();
+    return 0;
+}

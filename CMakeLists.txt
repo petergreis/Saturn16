@@ -52,7 +52,8 @@ juce_add_plugin(Saturn16
 
 target_sources(Saturn16 PRIVATE
     Source/PluginProcessor.cpp
-    Source/PluginEditor.cpp)
+    Source/PluginEditor.cpp
+    Source/ui/RackPanel.cpp)
 
 target_compile_definitions(Saturn16 PUBLIC
     JUCE_WEB_BROWSER=0
@@ -67,6 +68,21 @@ target_link_libraries(Saturn16
         juce::juce_recommended_config_flags
         juce::juce_recommended_lto_flags
         juce::juce_recommended_warning_flags)
+
+# Developer tool: renders the editor to a PNG without a DAW (used to check the panel layout).
+option(SATURN16_SNAPSHOT "Build the ui_snapshot tool" OFF)
+if(SATURN16_SNAPSHOT)
+    juce_add_console_app(ui_snapshot PRODUCT_NAME "ui_snapshot")
+    target_sources(ui_snapshot PRIVATE
+        tests/ui_snapshot.cpp
+        Source/PluginProcessor.cpp
+        Source/PluginEditor.cpp
+        Source/ui/RackPanel.cpp)
+    target_compile_definitions(ui_snapshot PRIVATE
+        JucePlugin_Name="Saturn 16" JUCE_WEB_BROWSER=0 JUCE_USE_CURL=0)
+    target_link_libraries(ui_snapshot PRIVATE saturn_engine juce::juce_audio_utils
+        juce::juce_recommended_config_flags)
+endif()
 
 if(SATURN16_CLAP)
     FetchContent_Declare(clap-juce-extensions
