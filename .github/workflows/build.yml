@@ -119,6 +119,16 @@ jobs:
             cd ../..
           done
 
+      - name: Front panel layout and DXFs
+        run: |
+          pip install --break-system-packages -q ezdxf==1.4.5
+          cd hardware/front-panel/generator
+          python3 check_layout.py
+          cp -r ../dxf /tmp/dxf_old && cp ../solidcraft/build_chassis.ts /tmp/build_chassis_old.ts
+          python3 build.py
+          diff -r /tmp/dxf_old ../dxf && diff /tmp/build_chassis_old.ts ../solidcraft/build_chassis.ts \
+            || { echo "front-panel outputs are out of date: run generator/build.py"; exit 1; }
+
       - name: Connectivity checks
         run: |
           kicad-cli sch export netlist --format kicadxml -o /tmp/net.xml hardware/voice-card/kicad/saturn16_voicecard.kicad_sch

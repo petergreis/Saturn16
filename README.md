@@ -225,6 +225,7 @@ hardware/voice-card/   Voice card schematics (KiCad), generator, SPICE checks
 hardware/master-board/ Master board schematics (KiCad)
 hardware/output-board/ Output board schematics (KiCad), SPICE check
 hardware/backplane/    Backplane schematics (KiCad)
+hardware/front-panel/  4U front and rear panels (DXF), chassis fit model (SolidCraft)
 hardware/common/       Shared schematic generator code and checks
 firmware/              Hardware firmware (see firmware/README.md)
   core/                Board-independent logic: master controller, voice card, autotune
@@ -272,6 +273,10 @@ Also done:
   with resettable fuses, ribbons to the master and output boards. A check in CI compares all
   four boards pin by pin ([hardware/backplane](hardware/backplane/README.md)); passes KiCad's
   rules check
+- **Front panel and chassis** (rev A): 19-inch 4U front panel with display, 8 soft encoders,
+  section and memory buttons; rear panel; card cage, boards and PSU placed in a 300 mm chassis
+  and checked for collisions. DXFs and the SolidCraft model come from one layout file
+  ([hardware/front-panel](hardware/front-panel/README.md))
 - **Hardware firmware** for the Teensy 4.1 master and the RP2350 voice cards: same engine and
   protocol as the plugin, 10 kHz CVs, autotune, SD patch bank, MIDI and USB MIDI.
   Builds for both boards in CI and runs as a full-system simulation
@@ -281,7 +286,8 @@ Next up:
 
 - Breadboard one voice and confirm the voice-card schematic (see
   [hardware/voice-card/DESIGN.md](hardware/voice-card/DESIGN.md)), then lay out the PCB
-- Hardware phase 3: the front panel
+- Front-panel electronics: the panel PCB (display, encoders, buttons, LEDs) on the master
+  board's panel connector
 - Re-run the voicing jobs against a real Jupiter-8 or MKS-80 when one is available
 
 ## Notes
