@@ -4,6 +4,7 @@
 #include <cmath>
 #include <cstdint>
 #include <algorithm>
+#include <array>
 
 namespace saturn
 {
@@ -84,28 +85,88 @@ struct OnePole
 };
 
 // IR3109-style filter: four cascaded OTA one-pole stages with global resonance feedback.
-// 12 dB/oct is taken from stage 2 and 24 dB/oct from stage 4, as on the Jupiter-8.
-// This is a first approximation; voicing it against a real IR3109/AS3109 is a later task.
+// Each OTA stage saturates its input (tanh-like), which gives the Roland filter its smooth
+// overdrive and keeps self-oscillation bounded. 12 dB/oct is taken from stage 2 and
+// 24 dB/oct from stage 4, as on the Jupiter-8.
+// The feedback uses the previous output sample; run at 2x oversampling that delay is small
+// enough for stable, well-tuned resonance up to about 0.45 of the oversampled Nyquist.
+// Voicing against a real IR3109/AS3109 is still to do (needs reference recordings).
 struct Ir3109Filter
 {
     OnePole st[4];
     float last = 0.0f;
+    float drive = 1.4f;       // OTA input drive
 
     float process (float x, float g, float res, bool slope24)
     {
-        const float k = res * 4.2f;                    // feedback gain, self-oscillates near 4
-        const float fb = slope24 ? last : 0.6f * last; // 2-pole tap needs less feedback
-        float u = softClip (x - k * fb);
+        // Resonance: 4-pole needs k ~= 4 to oscillate, 2-pole tap needs less.
+        const float k = slope24 ? res * 4.3f : res * 2.1f;
+
+        // Compensate the bass loss that resonance feedback causes (like the JP-8's
+        // resonance-dependent input gain), so turning up resonance doesn't thin the sound.
+        const float in = x * (1.0f + 0.45f * k);
+        float u = softClip (drive * (in - k * last)) / drive;
+
         const float y1 = st[0].process (u, g);
-        const float y2 = st[1].process (softClip (y1), g);
-        const float y3 = st[2].process (y2, g);
-        const float y4 = st[3].process (y3, g);
-        last = slope24 ? y4 : y2;
-        // Gain compensation so resonance doesn't thin the sound too much.
-        return last * (1.0f + 0.5f * k);
+        const float y2 = st[1].process (softClip (drive * y1) / drive, g);
+        float out = y2;
+        if (slope24)
+        {
+            const float y3 = st[2].process (softClip (drive * y2) / drive, g);
+            out = st[3].process (y3, g);
+        }
+        last = out;
+        return out;
     }
 
     void reset() { for (auto& s : st) s.reset(); last = 0.0f; }
+};
+
+// Polyphase half-band decimator: takes 2 input samples, returns 1 output sample.
+// 31-tap windowed-sinc design; about 80 dB stopband rejection above 0.75 of the
+// output Nyquist, flat to about 18 kHz at 48 kHz output.
+class HalfbandDecimator
+{
+public:
+    HalfbandDecimator()
+    {
+        constexpr int N = kTaps;
+        const int centre = N / 2;
+        float sum = 0.0f;
+        for (int i = 0; i < N; ++i)
+        {
+            const int n = i - centre;
+            const float sinc = (n == 0) ? 0.5f : std::sin (kPi * 0.5f * (float) n) / (kPi * (float) n);
+            // Blackman-Harris window
+            const float a = 2.0f * kPi * (float) i / (float) (N - 1);
+            const float w = 0.35875f - 0.48829f * std::cos (a) + 0.14128f * std::cos (2.0f * a) - 0.01168f * std::cos (3.0f * a);
+            coeffs[(size_t) i] = sinc * w;
+            sum += coeffs[(size_t) i];
+        }
+        for (auto& c : coeffs) c /= sum;
+        reset();
+    }
+
+    void reset() { history.fill (0.0f); pos = 0; }
+
+    float process (float a, float b)
+    {
+        push (a);
+        push (b);
+        float acc = 0.0f;
+        for (int i = 0; i < kTaps; ++i)
+            acc += coeffs[(size_t) i] * history[(size_t) ((pos - 1 - i) & kMask)];
+        return acc;
+    }
+
+private:
+    static constexpr int kTaps = 31;
+    static constexpr int kMask = 63;
+    void push (float v) { history[(size_t) (pos & kMask)] = v; ++pos; }
+
+    std::array<float, kTaps> coeffs {};
+    std::array<float, 64> history {};
+    int pos = 0;
 };
 
 // Analog-style ADSR: RC-shaped curves, like the Jupiter's envelope chips.

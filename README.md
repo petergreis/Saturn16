@@ -10,9 +10,9 @@ It is the software twin of the **Saturn 16 rack**, a planned 16-voice analog har
 The sound engine is plain C++ with no framework dependency, so the same voice-assignment,
 envelope and patch code can later run on the hardware's microcontrollers.
 
-> **Status: v0.1, early development.** The engine plays and every parameter is automatable.
-> The editor is a functional parameter view with an on-screen keyboard; the real Saturn 16
-> panel and the filter voicing are still to come.
+> **Status: v0.2, in development.** Playable, with the full rack panel, arpeggiator, unison,
+> patch memories and 2x oversampling. The filter model has not yet been voiced against a real
+> IR3109, and the plugin has had little testing in DAWs so far.
 
 ## Trying it out
 
@@ -25,8 +25,11 @@ open "build/Saturn16_artefacts/Release/Standalone/Saturn 16.app"
 - Play the on-screen keyboard with the mouse, or click it and use your computer keys
   (A W S E D F T G Y H U J K play C4 to C5).
 - Choose your audio output, or a MIDI keyboard, under **Options → Audio/MIDI Settings**.
-- Edit sounds on the **Upper**, **Lower** and **Global** tabs. Set **Key Mode** to Dual or
-  Split on the Global tab to hear both parts.
+- **PANEL UPPER / LOWER** chooses which part the sound controls edit. Set **KEY MODE** to
+  Dual or Split to hear both parts, or Unison for one big stacked voice.
+- Step through patches with **< >** under the display. **SAVE** stores the current part as a
+  user patch; **LOAD PERF / SAVE PERF** store everything (both parts and all global settings).
+- Turn on the arpeggiator with **ARPEGGIO ON**, then hold a chord.
 
 ## Features
 
@@ -44,13 +47,28 @@ open "build/Saturn16_artefacts/Release/Standalone/Saturn 16.app"
 | Envelopes | Two RC-style ADSRs with key follow · ENV-1 polarity switch |
 | LFO | One per part · triangle, saw, square, random · rate 0.05–40 Hz · delay 0–4 s |
 
-**Global**
+**Performance**
 
 - 16 voices with rotating voice assignment and voice stealing
-- Key modes: **Whole** (16 voices, Upper patch), **Dual** (8 + 8 layered) and **Split** (8 + 8, adjustable split point)
-- Analog drift: per-voice detune and slow pitch wander
+- Key modes: **Whole** (16 voices, Upper patch), **Dual** (8 + 8 layered), **Split** (8 + 8, adjustable
+  split point) and **Unison** (2–16 stacked voices, detune, last-note priority)
+- **Portamento** (0–2 s)
+- **Arpeggiator:** up, down, up/down, random; 1–4 octaves; hold; clock from its own rate
+  (1–20 Hz), the host tempo (1/4 to 1/32, triplets) or incoming MIDI clock. In Split mode it plays
+  the Lower part, as on the Jupiter-8
+- **Expression:** velocity to VCF and VCA; aftertouch (channel or polyphonic) to VCF, VCA and vibrato
 - Pitch bend (±2 semitones), mod wheel vibrato, sustain pedal
-- All parameters automatable; settings saved with your DAW project
+- Analog drift: per-voice detune and slow pitch wander
+- **HQ mode:** the voices run at twice the sample rate and are filtered back down, which reduces
+  aliasing on bright, high notes
+
+**Memories**
+
+- 12 factory patches, plus user patches you save from the panel
+- Performances: whole-instrument snapshots saved as files
+- Patches appear as programs in your DAW; all settings are saved with your project
+- User files live in `~/Library/Application Support/Saturn 16/` (macOS),
+  `%APPDATA%/Saturn 16/` (Windows) or `~/.config/Saturn 16/` (Linux)
 
 ## Building
 
@@ -119,18 +137,26 @@ some generators). Copy them to your plugin folder to use them in a DAW:
 | Option | Default | Effect |
 | --- | --- | --- |
 | `SATURN16_BUILD_PLUGIN` | `ON` | Build the JUCE plugin. Turn off to build the engine alone, without downloading JUCE |
-| `SATURN16_BUILD_TESTS` | `ON` | Build `render_test` |
+| `SATURN16_BUILD_TESTS` | `ON` | Build `render_test` and `protocol_test` |
+| `SATURN16_SNAPSHOT` | `OFF` | Build the developer tools `ui_snapshot` (renders the panel to a PNG) and `plugin_smoke` (plugin-level test) |
 | `SATURN16_CLAP` | `OFF` | Also build a CLAP plugin via clap-juce-extensions (not yet verified with JUCE 9) |
 
-### Engine test
+### Tests
 
-`render_test` plays chords through all three key modes and writes a WAV file. It fails
-if the output is silent or contains invalid samples. It needs no JUCE:
+- `render_test` plays chords through every key mode, unison with glide and the arpeggiator, and
+  writes a WAV file. It fails on silence, invalid samples or stuck voices.
+- `protocol_test` checks the hardware bus protocol: round trips, CRC errors, resync, and that
+  the engine's voice events arrive as bus messages.
+- `plugin_smoke` (with `-DSATURN16_SNAPSHOT=ON`) checks patches, user patch and performance files,
+  and audio from the full plugin.
+
+The engine tests need no JUCE:
 
 ```sh
 cmake -B build-engine -DSATURN16_BUILD_PLUGIN=OFF
 cmake --build build-engine
 ./build-engine/render_test demo.wav
+./build-engine/protocol_test
 ```
 
 ## Troubleshooting
@@ -153,26 +179,44 @@ flag: `xattr -dr com.apple.quarantine "<path to plugin>"`.
 Source/
   engine/              Framework-free voice engine (shared with the hardware later)
     Patch.h            One part's settings, modelled on the Jupiter-8 panel
-    Dsp.h              Oscillator core, IR3109-style filter, envelopes, helpers
-    Synth.h / .cpp     Voices, voice assignment, key modes, LFOs
-  Parameters.h         Plugin parameter table and conversion to engine patches
-  PluginProcessor.*    JUCE plugin wrapper: parameters, MIDI, state
-tests/
-  render_test.cpp      Engine-only WAV render test
+    Dsp.h              Oscillator core, IR3109-style filter, envelopes, decimator
+    Arpeggiator.h      Arpeggiator with internal, host and MIDI clock
+    Synth.h / .cpp     Voices, voice assignment, key modes, unison, glide, oversampling
+  protocol/
+    VoiceBus.h         Master-to-voice-card bus protocol (see docs/voice-bus-protocol.md)
+  ui/
+    Theme.h            Colours, fonts and control drawing
+    RackPanel.*        The rack-mount front panel
+  Parameters.h         Parameter tables and conversion to engine patches
+  PresetManager.*      Factory and user patches, performances
+  PluginProcessor.*    JUCE plugin wrapper: parameters, MIDI, transport, state
+  PluginEditor.*       Hosts and scales the panel
+tests/                 render_test, protocol_test, plugin_smoke, ui_snapshot
+docs/                  Hardware bus protocol
 .github/workflows/     CI: builds and tests macOS, Windows and Linux on every push
 ```
 
-Parameters exist once per part, with an id prefix of `u_` (Upper) or `l_` (Lower), for
-example `u_vcfCutoff`. Global parameters are `keyMode`, `splitPoint`, `drift` and `volume`.
+Sound parameters exist once per part, with an id prefix of `u_` (Upper) or `l_` (Lower), for
+example `u_vcfCutoff`. Performance parameters (key mode, arpeggiator, unison, expression and so
+on) have no prefix; see `kGlobalParams` in `Source/Parameters.h`.
 
 ## Roadmap
 
-1. Voice the IR3109 filter model against recordings; add 2× oversampling
-2. Arpeggiator: up, down, up/down, random; range 1–4 octaves; MIDI clock sync
-3. Custom editor in the Saturn 16 panel layout
-4. Patch and performance memories, preset browser
-5. Unison, portamento, aftertouch routing
-6. Shared protocol with the Saturn 16 hardware voice cards
+| # | Item | Status |
+| --- | --- | --- |
+| 1 | 2× oversampling; refined IR3109 filter model | Done. Voicing against a real IR3109 still needs reference recordings |
+| 2 | Arpeggiator with internal, host and MIDI clock | Done |
+| 3 | Rack-mount panel | Done |
+| 4 | Patch and performance memories | Done: factory and user patches, performance files, DAW programs |
+| 5 | Unison, portamento, velocity and aftertouch routing | Done |
+| 6 | Hardware bus protocol | Defined and tested in software; hardware return path still open |
+
+Next up:
+
+- Voice the filter and envelopes against recordings of a Jupiter-8 or MKS-80
+- A patch browser list, and renaming and deleting user patches
+- MIDI learn for the panel controls
+- Firmware for the master and voice cards, built on the same engine and protocol
 
 ## Notes
 

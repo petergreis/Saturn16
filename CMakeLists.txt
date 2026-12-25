@@ -18,10 +18,15 @@ add_library(saturn_engine STATIC
     Source/engine/Synth.cpp)
 target_include_directories(saturn_engine PUBLIC Source)
 set_target_properties(saturn_engine PROPERTIES POSITION_INDEPENDENT_CODE ON)
+if(NOT MSVC)
+    target_compile_options(saturn_engine PRIVATE -Wall -Wextra -Wshadow -Wfloat-equal)
+endif()
 
 if(SATURN16_BUILD_TESTS)
     add_executable(render_test tests/render_test.cpp)
     target_link_libraries(render_test PRIVATE saturn_engine)
+    add_executable(protocol_test tests/protocol_test.cpp)
+    target_link_libraries(protocol_test PRIVATE saturn_engine)
 endif()
 
 if(NOT SATURN16_BUILD_PLUGIN)
@@ -53,6 +58,7 @@ juce_add_plugin(Saturn16
 target_sources(Saturn16 PRIVATE
     Source/PluginProcessor.cpp
     Source/PluginEditor.cpp
+    Source/PresetManager.cpp
     Source/ui/RackPanel.cpp)
 
 target_compile_definitions(Saturn16 PUBLIC
@@ -77,10 +83,23 @@ if(SATURN16_SNAPSHOT)
         tests/ui_snapshot.cpp
         Source/PluginProcessor.cpp
         Source/PluginEditor.cpp
+        Source/PresetManager.cpp
         Source/ui/RackPanel.cpp)
     target_compile_definitions(ui_snapshot PRIVATE
         JucePlugin_Name="Saturn 16" JUCE_WEB_BROWSER=0 JUCE_USE_CURL=0)
     target_link_libraries(ui_snapshot PRIVATE saturn_engine juce::juce_audio_utils
+        juce::juce_recommended_config_flags)
+
+    juce_add_console_app(plugin_smoke PRODUCT_NAME "plugin_smoke")
+    target_sources(plugin_smoke PRIVATE
+        tests/plugin_smoke.cpp
+        Source/PluginProcessor.cpp
+        Source/PluginEditor.cpp
+        Source/PresetManager.cpp
+        Source/ui/RackPanel.cpp)
+    target_compile_definitions(plugin_smoke PRIVATE
+        JucePlugin_Name="Saturn 16" JUCE_WEB_BROWSER=0 JUCE_USE_CURL=0)
+    target_link_libraries(plugin_smoke PRIVATE saturn_engine juce::juce_audio_utils
         juce::juce_recommended_config_flags)
 endif()
 

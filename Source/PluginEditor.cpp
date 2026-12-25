@@ -4,7 +4,7 @@ using saturn::ui::RackPanel;
 
 Saturn16Editor::Saturn16Editor (Saturn16Processor& p)
     : AudioProcessorEditor (p),
-      panel (p.apvts, p.keyboardState)
+      panel (p.apvts, p.keyboardState, p.presets)
 {
     addAndMakeVisible (panel);
 

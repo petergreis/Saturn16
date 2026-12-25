@@ -30,6 +30,20 @@ void LedButton::paintButton (juce::Graphics& g, bool highlighted, bool)
 }
 
 //==============================================================================
+void PanelButton::paintButton (juce::Graphics& g, bool highlighted, bool down)
+{
+    auto r = getLocalBounds().toFloat().reduced (1.0f);
+    g.setColour (juce::Colours::black.withAlpha (0.5f));
+    g.fillRoundedRectangle (r.translated (0.0f, 1.5f), 2.5f);
+    g.setGradientFill (juce::ColourGradient (down ? juce::Colour (0xff2a2a2d) : juce::Colour (0xff47474c), r.getX(), r.getY(),
+                                             juce::Colour (0xff2a2a2d), r.getX(), r.getBottom(), false));
+    g.fillRoundedRectangle (r, 2.5f);
+    g.setColour (highlighted ? Colours::amber : Colours::legend);
+    g.setFont (legendFont (9.5f));
+    g.drawText (getButtonText(), r, juce::Justification::centred, false);
+}
+
+//==============================================================================
 ChoiceGroup::ChoiceGroup (const juce::StringArray& labels, bool isHorizontal) : horizontal (isHorizontal)
 {
     for (const auto& l : labels)
@@ -147,6 +161,26 @@ namespace
                 C { true, "S", "env2Sustain", {}, kFaderW },
                 C { true, "R", "env2Release", {}, kFaderW },
                 C { false, "", "", { { "env2KeyFol", { "KEY FOL" }, "" } }, 72 } } },
+
+            // Performance row (global parameters, shared by both parts)
+            { "ARPEGGIO", Colours::ochre, {
+                C { false, "", "", { { "arpOn", { "ON" }, "" }, { "arpHold", { "HOLD" }, "" } }, 56 },
+                C { false, "", "", { { "arpMode", { "UP", "DOWN", "UP/DN", "RAND" }, "MODE" } }, 64 },
+                C { false, "", "", { { "arpRange", { "1", "2", "3", "4" }, "RANGE" } }, 50 },
+                C { true, "RATE", "arpRate", {}, kFaderW },
+                C { false, "", "", { { "arpClock", { "INT", "HOST", "MIDI" }, "CLOCK" } }, 56 },
+                C { false, "", "", { { "arpDivision", { "1/4", "1/8", "1/8T", "1/16", "1/16T", "1/32" }, "SYNC" } }, 58 } } },
+            { "VOICE ASSIGN", Colours::amber, {
+                C { true, "VOICES", "unisonVoices", {}, kFaderW },
+                C { true, "DETUNE", "unisonDetune", {}, kFaderW },
+                C { true, "GLIDE", "glide", {}, kFaderW },
+                C { false, "", "", { { "hq", { "HQ 2X" }, "" } }, 62 } } },
+            { "EXPRESSION", Colours::brick, {
+                C { true, "VEL VCF", "velToVcf", {}, kFaderW + 6 },
+                C { true, "VEL VCA", "velToVca", {}, kFaderW + 6 },
+                C { true, "AT VCF", "atToVcf", {}, kFaderW + 6 },
+                C { true, "AT VCA", "atToVca", {}, kFaderW + 6 },
+                C { true, "AT VIB", "atToVibrato", {}, kFaderW + 6 } } },
         };
     }
 
@@ -159,8 +193,9 @@ namespace
 }
 
 //==============================================================================
-RackPanel::RackPanel (juce::AudioProcessorValueTreeState& s, juce::MidiKeyboardState& keyboardState)
-    : state (s), keyboard (keyboardState, juce::MidiKeyboardComponent::horizontalKeyboard)
+RackPanel::RackPanel (juce::AudioProcessorValueTreeState& s, juce::MidiKeyboardState& keyboardState,
+                      PresetManager& presetManager)
+    : state (s), presets (presetManager), keyboard (keyboardState, juce::MidiKeyboardComponent::horizontalKeyboard)
 {
     setLookAndFeel (&panelLookAndFeel);
     buildSections();
@@ -169,6 +204,15 @@ RackPanel::RackPanel (juce::AudioProcessorValueTreeState& s, juce::MidiKeyboardS
         addAndMakeVisible (b);
     upperButton.onClick = [this] { attachPart (0); };
     lowerButton.onClick = [this] { attachPart (1); };
+
+    for (auto* b : { &prevButton, &nextButton, &saveButton, &initButton, &perfLoadButton, &perfSaveButton })
+        addAndMakeVisible (b);
+    prevButton.onClick = [this] { presets.stepPatch (currentPart, -1); showPatch(); };
+    nextButton.onClick = [this] { presets.stepPatch (currentPart, +1); showPatch(); };
+    initButton.onClick = [this] { presets.initPatch (currentPart); showPatch(); };
+    saveButton.onClick = [this] { savePatchDialog(); };
+    perfLoadButton.onClick = [this] { performanceDialog (false); };
+    perfSaveButton.onClick = [this] { performanceDialog (true); };
 
     addAndMakeVisible (keyMode);
     keyMode.attach (state.getParameter ("keyMode"), [this] (const juce::String& v) { showValue ("KEY MODE", v); });
@@ -270,14 +314,17 @@ void RackPanel::buildSections()
             }
         }
 
-        if (sectionIndex < 5) rowA.push_back (sectionIndex);
-        else                  rowB.push_back (sectionIndex);
+        if (sectionIndex < 5)       rowA.push_back (sectionIndex);
+        else if (sectionIndex < 10) rowB.push_back (sectionIndex);
+        else                        rowC.push_back (sectionIndex);
         ++sectionIndex;
     }
 }
 
 juce::RangedAudioParameter* RackPanel::paramFor (const juce::String& suffix) const
 {
+    if (auto* global = state.getParameter (suffix))
+        return global; // performance-level parameter, shared by both parts
     return state.getParameter ((currentPart == 0 ? "u_" : "l_") + suffix);
 }
 
@@ -305,9 +352,61 @@ void RackPanel::attachPart (int part)
     for (auto& t : toggles)
         t.button->attach (paramFor (t.suffix), [this, name = t.button->getButtonText()] (const juce::String& v) { showValue (name, v); });
 
-    displayLine1 = partName + " PANEL";
-    displayLine2 = "READY";
+    showPatch();
+}
+
+void RackPanel::showPatch()
+{
+    const int index = presets.getCurrentIndex (currentPart);
+    juce::String number = index < 0 ? juce::String ("--")
+                        : (presets.isFactory (index) ? "P" + juce::String (index + 1).paddedLeft ('0', 2) : juce::String ("USER"));
+    displayLine1 = (currentPart == 0 ? "UPPER  " : "LOWER  ") + number;
+    displayLine2 = presets.getCurrentPatchName (currentPart).toUpperCase();
     repaint (displayArea);
+}
+
+void RackPanel::savePatchDialog()
+{
+    auto* window = new juce::AlertWindow ("Save Patch", "Name for the " + juce::String (currentPart == 0 ? "Upper" : "Lower")
+                                          + " patch:", juce::MessageBoxIconType::NoIcon, this);
+    window->addTextEditor ("name", presets.getCurrentPatchName (currentPart));
+    window->addButton ("Save", 1, juce::KeyPress (juce::KeyPress::returnKey));
+    window->addButton ("Cancel", 0, juce::KeyPress (juce::KeyPress::escapeKey));
+    window->enterModalState (true, juce::ModalCallbackFunction::create ([this, window] (int result)
+    {
+        if (result == 1)
+        {
+            const auto name = window->getTextEditorContents ("name");
+            if (presets.saveUserPatch (currentPart, name)) showPatch();
+            else showValue ("SAVE FAILED", name);
+        }
+    }), true);
+}
+
+void RackPanel::performanceDialog (bool save)
+{
+    const auto folder = presets.getPerformanceFolder();
+    folder.createDirectory();
+    const auto pattern = juce::String ("*") + PresetManager::kPerformanceExtension;
+    fileChooser = std::make_unique<juce::FileChooser> (save ? "Save Performance" : "Load Performance", folder, pattern);
+    const int chooserFlags = save ? (juce::FileBrowserComponent::saveMode | juce::FileBrowserComponent::warnAboutOverwriting)
+                           : juce::FileBrowserComponent::openMode;
+    fileChooser->launchAsync (chooserFlags | juce::FileBrowserComponent::canSelectFiles, [this, save] (const juce::FileChooser& fc)
+    {
+        auto file = fc.getResult();
+        if (file == juce::File()) return;
+        if (save)
+        {
+            file = file.withFileExtension (PresetManager::kPerformanceExtension);
+            showValue ("PERFORMANCE", presets.savePerformance (file) ? "SAVED " + file.getFileNameWithoutExtension() : "SAVE FAILED");
+        }
+        else
+        {
+            const bool ok = presets.loadPerformance (file);
+            attachPart (currentPart);
+            showValue ("PERFORMANCE", ok ? "LOADED " + file.getFileNameWithoutExtension() : "LOAD FAILED");
+        }
+    });
 }
 
 void RackPanel::showValue (const juce::String& name, const juce::String& value)
@@ -327,17 +426,31 @@ void RackPanel::resized()
     auto inner = faceArea.reduced (14, 10);
     topStrip = inner.removeFromTop (78);
     inner.removeFromTop (8);
-    rowAArea = inner.removeFromTop ((inner.getHeight() - 8) / 2);
+    const int rowSpace = inner.getHeight() - 16;
+    rowAArea = inner.removeFromTop (rowSpace * 35 / 100);
     inner.removeFromTop (8);
-    rowBArea = inner;
+    rowBArea = inner.removeFromTop (rowSpace * 35 / 100);
+    inner.removeFromTop (8);
+    rowCArea = inner;
 
     layoutRow (rowA, rowAArea);
     layoutRow (rowB, rowBArea);
+    layoutRow (rowC, rowCArea);
 
     // Top strip: brand | display | part select | key mode | knobs
     auto strip = topStrip;
     strip.removeFromLeft (290);                         // brand lettering (painted)
-    displayArea = strip.removeFromLeft (330).reduced (6, 12);
+    auto displayColumn = strip.removeFromLeft (330);
+    displayArea = displayColumn.removeFromTop (50).reduced (6, 6);
+    auto memoryRow = displayColumn.reduced (4, 4);
+    const int unit = memoryRow.getWidth() / 9;
+    prevButton.setBounds (memoryRow.removeFromLeft (unit).reduced (2, 0));
+    nextButton.setBounds (memoryRow.removeFromLeft (unit).reduced (2, 0));
+    saveButton.setBounds (memoryRow.removeFromLeft (unit + 8).reduced (2, 0));
+    initButton.setBounds (memoryRow.removeFromLeft (unit + 8).reduced (2, 0));
+    memoryRow.removeFromLeft (6);
+    perfLoadButton.setBounds (memoryRow.removeFromLeft (memoryRow.getWidth() / 2).reduced (2, 0));
+    perfSaveButton.setBounds (memoryRow.reduced (2, 0));
     strip.removeFromLeft (16);
 
     auto partArea = strip.removeFromLeft (86);
@@ -346,7 +459,7 @@ void RackPanel::resized()
     lowerButton.setBounds (partArea.removeFromTop (20));
     strip.removeFromLeft (10);
 
-    auto modeArea = strip.removeFromLeft (220);
+    auto modeArea = strip.removeFromLeft (300);
     modeArea.removeFromTop (22);
     keyMode.setBounds (modeArea.removeFromTop (22));
 
@@ -492,12 +605,12 @@ void RackPanel::paint (juce::Graphics& g)
     g.setColour (Colours::amber.withAlpha (0.08f));
     for (float yy = d.getY() + 2.0f; yy < d.getBottom(); yy += 3.0f)
         g.drawHorizontalLine ((int) yy, d.getX() + 2.0f, d.getRight() - 2.0f);
-    g.setFont (juce::Font (juce::FontOptions (juce::Font::getDefaultMonospacedFontName(), 15.0f, juce::Font::bold)));
+    g.setFont (juce::Font (juce::FontOptions (juce::Font::getDefaultMonospacedFontName(), 13.0f, juce::Font::bold)));
     g.setColour (Colours::amber);
-    g.drawText (displayLine1, d.reduced (10.0f, 4.0f).removeFromTop (d.getHeight() * 0.5f - 2.0f),
+    g.drawText (displayLine1, d.reduced (10.0f, 3.0f).removeFromTop (d.getHeight() * 0.5f - 3.0f),
                 juce::Justification::centredLeft, true);
     g.setColour (Colours::amber.withAlpha (0.8f));
-    g.drawText (displayLine2, d.reduced (10.0f, 4.0f).removeFromBottom (d.getHeight() * 0.5f - 2.0f),
+    g.drawText (displayLine2, d.reduced (10.0f, 3.0f).removeFromBottom (d.getHeight() * 0.5f - 3.0f),
                 juce::Justification::centredLeft, true);
 
     // Top-strip legends

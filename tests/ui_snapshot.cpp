@@ -10,7 +10,7 @@ int main (int argc, char** argv)
 
     std::unique_ptr<juce::AudioProcessor> processor (createPluginFilter());
     std::unique_ptr<juce::AudioProcessorEditor> editor (processor->createEditorAndMakeActive());
-    editor->setSize (width, juce::roundToInt (width * 690.0 / 1400.0));
+    editor->setSize (width, juce::roundToInt (width * 830.0 / 1400.0));
 
     // Show a few notes held on the on-screen keyboard.
     auto& p = dynamic_cast<Saturn16Processor&> (*processor);

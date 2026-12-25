@@ -81,7 +81,11 @@ int main (int argc, char** argv)
             synth.render (l.data(), r.data(), block);
             for (int i = 0; i < block; ++i)
             {
-                if (! std::isfinite (l[(size_t) i]) || ! std::isfinite (r[(size_t) i])) ok = false;
+                if ((! std::isfinite (l[(size_t) i]) || ! std::isfinite (r[(size_t) i])) && ok)
+                {
+                    std::printf ("non-finite sample at %.3f s\n", (double) outL.size() / sr);
+                    ok = false;
+                }
                 peak = std::fmax (peak, std::fabs (l[(size_t) i]));
                 outL.push_back (l[(size_t) i]);
                 outR.push_back (r[(size_t) i]);
@@ -101,7 +105,38 @@ int main (int argc, char** argv)
         run (1.5);
     }
 
+    // Unison with portamento
+    synth.setKeyMode (saturn::KeyMode::Unison);
+    synth.setUnison (8, 15.0f);
+    synth.setGlide (0.15f);
+    for (int n : { 48, 55, 60, 55 })
+    {
+        synth.noteOn (n, 0.9f);
+        run (0.4);
+        synth.noteOff (n);
+    }
+    run (1.0);
+    std::printf ("unison: %d voices active after release tail\n", synth.activeVoiceCount());
+    synth.setGlide (0.0f);
+
+    // Arpeggiator: up/down over 2 octaves at 10 steps per second
+    synth.setKeyMode (saturn::KeyMode::Whole);
+    auto& arp = synth.getArpeggiator();
+    arp.setMode (saturn::Arpeggiator::Mode::UpDown);
+    arp.setRange (2);
+    arp.setRateHz (10.0);
+    synth.setArpeggiatorEnabled (true);
+    for (int n : { 60, 64, 67 }) synth.noteOn (n, 0.8f);
+    run (2.0);
+    for (int n : { 60, 64, 67 }) synth.noteOff (n);
+    run (0.5);
+    synth.setArpeggiatorEnabled (false);
+    run (5.0); // let release tails finish
+    const int afterArp = synth.activeVoiceCount();
+    std::printf ("arp: %d voices active after stop\n", afterArp);
+    if (afterArp != 0) ok = false;
+
     writeWav (argc > 1 ? argv[1] : "saturn16_test.wav", outL, outR, sr);
-    std::printf ("peak %.3f, finite %s\n", peak, ok ? "yes" : "NO");
+    std::printf ("peak %.3f, %s\n", peak, ok ? "OK" : "FAILED");
     return (ok && peak > 0.01) ? 0 : 1;
 }

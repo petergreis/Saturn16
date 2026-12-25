@@ -3,6 +3,7 @@
 #include <juce_audio_utils/juce_audio_utils.h>
 #include "engine/Synth.h"
 #include "Parameters.h"
+#include "PresetManager.h"
 
 class Saturn16Processor : public juce::AudioProcessor
 {
@@ -25,10 +26,11 @@ public:
     bool isMidiEffect() const override { return false; }
     double getTailLengthSeconds() const override { return 10.0; }
 
-    int getNumPrograms() override { return 1; }
-    int getCurrentProgram() override { return 0; }
-    void setCurrentProgram (int) override {}
-    const juce::String getProgramName (int) override { return "Init"; }
+    // DAW program list = the patch library, loaded into the Upper part.
+    int getNumPrograms() override;
+    int getCurrentProgram() override;
+    void setCurrentProgram (int) override;
+    const juce::String getProgramName (int) override;
     void changeProgramName (int, const juce::String&) override {}
 
     void getStateInformation (juce::MemoryBlock& destData) override;
@@ -36,6 +38,9 @@ public:
 
     juce::AudioProcessorValueTreeState apvts;
     juce::MidiKeyboardState keyboardState; // on-screen keyboard in the editor
+    saturn::PresetManager presets { apvts };
+
+    int getActiveVoiceCount() const { return activeVoices.load(); }
 
 private:
     static juce::AudioProcessorValueTreeState::ParameterLayout createLayout();
@@ -44,14 +49,13 @@ private:
 
     saturn::Synth synth;
 
-    // Cached raw parameter pointers: [part][param]
+    // Cached raw parameter pointers
     std::array<std::array<std::atomic<float>*, saturn::P::count>, saturn::kNumParts> partParams {};
-    std::atomic<float>* keyModeParam = nullptr;
-    std::atomic<float>* splitParam   = nullptr;
-    std::atomic<float>* driftParam   = nullptr;
-    std::atomic<float>* volumeParam  = nullptr;
+    std::array<std::atomic<float>*, saturn::G::count> globalParams {};
 
     juce::SmoothedValue<float> outputGain;
+    std::atomic<int> activeVoices { 0 };
+    bool hqActive = true;
 
     JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR (Saturn16Processor)
 };

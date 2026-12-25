@@ -4,6 +4,7 @@
 
 #include <juce_audio_utils/juce_audio_utils.h>
 #include "Theme.h"
+#include "../PresetManager.h"
 
 namespace saturn::ui
 {
@@ -43,6 +44,14 @@ private:
     std::unique_ptr<juce::ParameterAttachment> attachment;
 };
 
+// A small rectangular panel key with a cream legend (memory buttons).
+class PanelButton : public juce::Button
+{
+public:
+    explicit PanelButton (const juce::String& buttonText) : juce::Button (buttonText) {}
+    void paintButton (juce::Graphics&, bool highlighted, bool down) override;
+};
+
 //==============================================================================
 // Declarative layout of one panel section.
 struct ItemSpec
@@ -73,9 +82,10 @@ class RackPanel : public juce::Component
 {
 public:
     static constexpr int kWidth  = 1400;
-    static constexpr int kHeight = 690;
+    static constexpr int kHeight = 830;
 
-    RackPanel (juce::AudioProcessorValueTreeState& state, juce::MidiKeyboardState& keyboardState);
+    RackPanel (juce::AudioProcessorValueTreeState& state, juce::MidiKeyboardState& keyboardState,
+               PresetManager& presets);
     ~RackPanel() override;
 
     void paint (juce::Graphics&) override;
@@ -100,13 +110,16 @@ private:
     void layoutSection (Section& s);
     void attachPart (int part);
     void showValue (const juce::String& name, const juce::String& value);
+    void showPatch();
+    void savePatchDialog();
+    void performanceDialog (bool save);
     juce::RangedAudioParameter* paramFor (const juce::String& suffix) const;
 
     juce::AudioProcessorValueTreeState& state;
     LookAndFeel panelLookAndFeel;
 
     std::vector<Section> sections;
-    std::vector<int> rowA, rowB;
+    std::vector<int> rowA, rowB, rowC;
     std::vector<Fader> faders;
     std::vector<Choice> choices;
     std::vector<Toggle> toggles;
@@ -117,12 +130,16 @@ private:
 
     int currentPart = 0;
     LedButton upperButton { "UPPER" }, lowerButton { "LOWER" };
-    ChoiceGroup keyMode { { "WHOLE", "DUAL", "SPLIT" }, true };
+    ChoiceGroup keyMode { { "WHOLE", "DUAL", "SPLIT", "UNISON" }, true };
+    PresetManager& presets;
+    PanelButton prevButton { "<" }, nextButton { ">" }, saveButton { "SAVE" }, initButton { "INIT" },
+                perfLoadButton { "LOAD PERF" }, perfSaveButton { "SAVE PERF" };
+    std::unique_ptr<juce::FileChooser> fileChooser;
     juce::Slider splitKnob, driftKnob, volumeKnob;
     std::unique_ptr<juce::SliderParameterAttachment> splitAttachment, driftAttachment, volumeAttachment;
 
     juce::String displayLine1 { "SATURN 16" }, displayLine2 { "READY" };
-    juce::Rectangle<int> displayArea, topStrip, rowAArea, rowBArea, drawerArea, faceArea;
+    juce::Rectangle<int> displayArea, topStrip, rowAArea, rowBArea, rowCArea, drawerArea, faceArea;
 
     juce::MidiKeyboardComponent keyboard;
 

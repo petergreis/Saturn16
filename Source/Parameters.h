@@ -8,7 +8,7 @@
 namespace saturn
 {
 
-enum class Kind { Float, Choice, Bool };
+enum class Kind { Float, Choice, Bool, Int };
 
 struct ParamDesc
 {
@@ -89,6 +89,49 @@ inline constexpr ParamDesc kPartParams[P::count] =
     { "env2Release", "ENV-2 Release",     Kind::Float,  0.001f, 10.0f, 0.4f, 0.6f, nullptr },
     { "env2KeyFol",  "ENV-2 Key Follow",  Kind::Bool,   0, 1, 0, 0, nullptr },
 };
+
+// Global (performance-level) parameters, ids without a part prefix.
+namespace G
+{
+    enum Index
+    {
+        keyMode, splitPoint, drift, volume, hq,
+        unisonVoices, unisonDetune, glide,
+        velToVcf, velToVca, atToVcf, atToVca, atToVibrato,
+        arpOn, arpHold, arpMode, arpRange, arpRate, arpClock, arpDivision,
+        count
+    };
+}
+
+inline constexpr ParamDesc kGlobalParams[G::count] =
+{
+    { "keyMode",      "Key Mode",          Kind::Choice, 0, 3, 0, 0, "Whole|Dual|Split|Unison" },
+    { "splitPoint",   "Split Point",       Kind::Int,    24, 96, 60, 0, nullptr },
+    { "drift",        "Analog Drift",      Kind::Float,  0, 20, 3, 0, nullptr },
+    { "volume",       "Master Volume",     Kind::Float,  -60, 6, 0, 0, nullptr },
+    { "hq",           "High Quality (2x)", Kind::Bool,   0, 1, 1, 0, nullptr },
+
+    { "unisonVoices", "Unison Voices",     Kind::Int,    2, 16, 8, 0, nullptr },
+    { "unisonDetune", "Unison Detune",     Kind::Float,  0, 50, 12, 0, nullptr },
+    { "glide",        "Portamento",        Kind::Float,  0, 2, 0, 0.3f, nullptr },
+
+    { "velToVcf",     "Velocity to VCF",   Kind::Float,  0, 1, 0, 0, nullptr },
+    { "velToVca",     "Velocity to VCA",   Kind::Float,  0, 1, 0.4f, 0, nullptr },
+    { "atToVcf",      "Aftertouch to VCF", Kind::Float,  0, 1, 0, 0, nullptr },
+    { "atToVca",      "Aftertouch to VCA", Kind::Float,  0, 1, 0, 0, nullptr },
+    { "atToVibrato",  "Aftertouch to Vibrato", Kind::Float, 0, 1, 0, 0, nullptr },
+
+    { "arpOn",        "Arpeggio On",       Kind::Bool,   0, 1, 0, 0, nullptr },
+    { "arpHold",      "Arpeggio Hold",     Kind::Bool,   0, 1, 0, 0, nullptr },
+    { "arpMode",      "Arpeggio Mode",     Kind::Choice, 0, 3, 0, 0, "Up|Down|Up/Down|Random" },
+    { "arpRange",     "Arpeggio Range",    Kind::Choice, 0, 3, 0, 0, "1|2|3|4" },
+    { "arpRate",      "Arpeggio Rate",     Kind::Float,  1, 20, 6, 6, nullptr },
+    { "arpClock",     "Arpeggio Clock",    Kind::Choice, 0, 2, 0, 0, "Internal|Host|MIDI" },
+    { "arpDivision",  "Arpeggio Division", Kind::Choice, 0, 5, 3, 0, "1/4|1/8|1/8T|1/16|1/16T|1/32" },
+};
+
+// Beats per arpeggio step for each division choice.
+inline constexpr double kArpDivisionBeats[6] = { 1.0, 0.5, 1.0 / 3.0, 0.25, 1.0 / 6.0, 0.125 };
 
 // Converts raw parameter values (in P order) into an engine Patch.
 inline Patch patchFromValues (const float* v)

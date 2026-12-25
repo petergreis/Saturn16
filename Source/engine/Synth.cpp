@@ -6,7 +6,7 @@ namespace saturn
 
 namespace
 {
-    constexpr int kControlBlock = 32; // samples per control-rate update
+    constexpr int kControlBlock = 64; // internal samples per control-rate update
 
     inline float noteToHz (float note) { return 440.0f * std::exp2 ((note - 69.0f) / 12.0f); }
 
@@ -36,7 +36,7 @@ void Voice::init (int voiceIndex, float sr)
     kill();
 }
 
-void Voice::start (int newNote, float vel, int newPart, uint32_t newAge)
+void Voice::start (int newNote, float vel, int newPart, uint32_t newAge, float fromNote, float detuneSemitones)
 {
     note = newNote;
     velocity = vel;
@@ -44,6 +44,10 @@ void Voice::start (int newNote, float vel, int newPart, uint32_t newAge)
     age = newAge;
     gate = true;
     lfoFade = 0.0f;
+    detune = detuneSemitones;
+    polyPressure = 0.0f;
+    pitchNote = fromNote >= 0.0f ? fromNote : (float) newNote;
+
     if (! env2.active())
     {
         // Free-running analog oscillators: random start phase.
@@ -78,8 +82,16 @@ void Voice::render (float* left, float* right, int numSamples,
 
     const float fs = sampleRate;
     const float nyquistLimit = 0.45f * fs;
+    const auto& ex = gc.expression;
+    const float pressure = std::max (gc.pressure, polyPressure);
 
     // --- control-rate values (once per block) -------------------------------
+    // Portamento
+    if (gc.glideSeconds > 0.001f)
+        pitchNote += ((float) note - pitchNote) * (1.0f - std::exp (-(float) numSamples / (gc.glideSeconds * fs * 0.3f)));
+    else
+        pitchNote = (float) note;
+
     driftWalk1 = 0.999f * driftWalk1 + 0.02f * rng.bipolar();
     driftWalk2 = 0.999f * driftWalk2 + 0.02f * rng.bipolar();
     const float drift1 = gc.driftCents / 100.0f * (driftStatic1 + 0.3f * driftWalk1); // semitones
@@ -91,14 +103,14 @@ void Voice::render (float* left, float* right, int numSamples,
         lfoFade = 1.0f;
     const float lfo = pc.lfo * lfoFade;
 
-    const float vibrato = gc.modWheel * 0.5f * pc.lfo;                 // semitones
-    const float lfoPitch = p.vcoLfoMod * 12.0f * lfo;                  // up to +-1 octave
+    const float vibrato = (gc.modWheel + ex.atToVibrato * pressure) * 0.5f * pc.lfo; // semitones
+    const float lfoPitch = p.vcoLfoMod * 12.0f * lfo;                                // up to +-1 octave
     const bool mod1 = p.modTarget != ModTarget::Vco2;
     const bool mod2 = p.modTarget != ModTarget::Vco1;
 
-    const float baseNote = (float) note + gc.bendSemitones + vibrato;
+    const float baseNote = pitchNote + detune + gc.bendSemitones + vibrato;
     const float note1 = baseNote + 12.0f * rangeOctaves (p.vco1Range) + drift1 + (mod1 ? lfoPitch : 0.0f);
-    float note2 = baseNote + 12.0f * rangeOctaves (p.vco2Range) + p.vco2Fine / 100.0f + drift2 + (mod2 ? lfoPitch : 0.0f);
+    const float note2 = baseNote + 12.0f * rangeOctaves (p.vco2Range) + p.vco2Fine / 100.0f + drift2 + (mod2 ? lfoPitch : 0.0f);
 
     const int keyNote = note;
     const float a1 = envTime (p.env1.attack,  p.env1.keyFollow, keyNote);
@@ -113,7 +125,15 @@ void Voice::render (float* left, float* right, int numSamples,
     const bool hpfOn = p.hpfCutoff > 0.001f;
 
     const float vcaLfoDepth = (float) p.vcaLfoMod / 3.0f * 0.5f;
-    const float velGain = 0.6f + 0.4f * velocity;
+    const float velGain = 1.0f - ex.velToVca * (1.0f - velocity);
+    const float pressureGain = 1.0f + 0.6f * ex.atToVca * pressure;
+
+    // Filter cutoff offset that is fixed for the block (in octaves)
+    const float cutoffBase = p.vcfCutoff * 10.0f
+                           + p.keyFollow * (pitchNote - 60.0f) / 12.0f
+                           + ex.velToVcf * velocity * 3.0f
+                           + ex.atToVcf * pressure * 3.0f
+                           + p.vcfLfoMod * 2.0f * lfo;
 
     for (int i = 0; i < numSamples; ++i)
     {
@@ -179,17 +199,14 @@ void Voice::render (float* left, float* right, int numSamples,
 
         // Resonant low-pass (IR3109 style)
         const float fEnv = (p.vcfEnv == EnvSelect::Env1) ? e1 : e2;
-        const float cutoffOct = p.vcfCutoff * 10.0f
-                              + p.vcfEnvMod * 8.0f * fEnv
-                              + p.vcfLfoMod * 2.0f * lfo
-                              + p.keyFollow * (float) (note - 60) / 12.0f;
+        const float cutoffOct = cutoffBase + p.vcfEnvMod * 8.0f * fEnv;
         const float fc = std::min (20.0f * std::exp2 (cutoffOct), nyquistLimit);
         const float g = std::tan (kPi * fc / fs);
         float y = vcf.process (x * 0.7f, g, p.resonance, p.slope24);
 
         // VCA (ENV-2), with LFO tremolo
-        const float amp = e2 * p.vcaLevel * velGain * (1.0f - vcaLfoDepth * (0.5f - 0.5f * lfo));
-        y *= amp * 0.25f;
+        const float amp = e2 * p.vcaLevel * velGain * pressureGain * (1.0f - vcaLfoDepth * (0.5f - 0.5f * lfo));
+        y *= amp * 0.4f;
 
         left[i]  += y * panLeft;
         right[i] += y * panRight;
@@ -201,7 +218,8 @@ void Synth::prepare (float sr)
 {
     sampleRate = sr;
     for (int i = 0; i < kNumVoices; ++i)
-        voices[(size_t) i].init (i, sr);
+        voices[(size_t) i].init (i, sr * (float) oversample);
+    arp.prepare (sr);
     reset();
 }
 
@@ -211,6 +229,29 @@ void Synth::reset()
     lfoPhase.fill (0.0f);
     lfoRandom.fill (0.0f);
     heldBySustain.fill (false);
+    heldCount = 0;
+    lastNote = { -1, -1 };
+    arp.reset();
+    decimLeft.reset();
+    decimRight.reset();
+}
+
+void Synth::setKeyMode (KeyMode m)
+{
+    if (m == keyMode) return;
+    keyMode = m;
+    for (int i = 0; i < kNumVoices; ++i)
+        if (voices[(size_t) i].isGateOn()) releaseVoice (i);
+}
+
+void Synth::setArpeggiatorEnabled (bool on)
+{
+    if (on == arp.isEnabled()) return;
+    arp.releaseAll();
+    arp.setEnabled (on);
+    for (int i = 0; i < kNumVoices; ++i)
+        if (voices[(size_t) i].isGateOn()) releaseVoice (i);
+    unisonNote = -1;
 }
 
 void Synth::setSustain (bool on)
@@ -223,14 +264,28 @@ void Synth::setSustain (bool on)
     }
 }
 
-void Synth::startVoice (int first, int last, int note, float velocity, int part)
+void Synth::setPolyPressure (int note, float v)
+{
+    for (auto& voice : voices)
+        if (voice.isGateOn() && voice.getNote() == note)
+            voice.setPolyPressure (v);
+}
+
+void Synth::releaseVoice (int i)
+{
+    voices[(size_t) i].release();
+    if (sink != nullptr) sink->voiceReleased (i);
+}
+
+void Synth::startVoice (int first, int last, int note, float velocity, int part, float detune)
 {
     int chosen = -1;
 
     // 1. Re-use a voice already playing this note in this pool.
-    for (int i = first; i <= last && chosen < 0; ++i)
-        if (voices[(size_t) i].isActive() && voices[(size_t) i].getNote() == note && voices[(size_t) i].getPart() == part)
-            chosen = i;
+    if (std::fabs (detune) < 1.0e-6f)
+        for (int i = first; i <= last && chosen < 0; ++i)
+            if (voices[(size_t) i].isActive() && voices[(size_t) i].getNote() == note && voices[(size_t) i].getPart() == part)
+                chosen = i;
 
     // 2. Oldest idle voice (rotating assignment, like the Jupiter-8).
     if (chosen < 0)
@@ -253,43 +308,134 @@ void Synth::startVoice (int first, int last, int note, float velocity, int part)
         }
     }
 
-    if (chosen >= 0)
-        voices[(size_t) chosen].start (note, velocity, part, ++ageCounter);
+    if (chosen < 0) return;
+
+    const float from = (global.glideSeconds > 0.001f && lastNote[(size_t) part] >= 0) ? (float) lastNote[(size_t) part] : -1.0f;
+    voices[(size_t) chosen].start (note, velocity, part, ++ageCounter, from, detune);
+    if (sink != nullptr) sink->voiceStarted (chosen, note, velocity, part, detune);
 }
 
-void Synth::noteOn (int note, float velocity)
+void Synth::startUnison (int note, float velocity)
 {
-    heldBySustain[(size_t) (note & 127)] = false;
+    const int n = unisonVoices;
+    // Re-trigger the same voices (legato-style) so glide works from the previous note.
+    for (int i = 0; i < n; ++i)
+    {
+        const float spread = n > 1 ? ((float) i / (float) (n - 1) * 2.0f - 1.0f) : 0.0f;
+        const float detune = spread * unisonDetune / 100.0f;
+        const float from = (global.glideSeconds > 0.001f && lastNote[0] >= 0) ? (float) lastNote[0] : -1.0f;
+        voices[(size_t) i].start (note, velocity, 0, ++ageCounter, from, detune);
+        if (sink != nullptr) sink->voiceStarted (i, note, velocity, 0, detune);
+    }
+    lastNote[0] = note;
+    unisonNote = note;
+}
 
+void Synth::playNote (int note, float velocity)
+{
     switch (keyMode)
     {
         case KeyMode::Whole:
             startVoice (0, kNumVoices - 1, note, velocity, 0);
+            lastNote[0] = note;
             break;
         case KeyMode::Dual:
             startVoice (0, 7, note, velocity, 0);
             startVoice (8, 15, note, velocity, 1);
+            lastNote[0] = lastNote[1] = note;
             break;
         case KeyMode::Split:
-            if (note >= splitPoint) startVoice (0, 7, note, velocity, 0);
-            else                    startVoice (8, 15, note, velocity, 1);
+            if (note >= splitPoint) { startVoice (0, 7, note, velocity, 0);  lastNote[0] = note; }
+            else                    { startVoice (8, 15, note, velocity, 1); lastNote[1] = note; }
+            break;
+        case KeyMode::Unison:
+            startUnison (note, velocity);
             break;
     }
 }
 
+void Synth::stopNote (int note)
+{
+    if (keyMode == KeyMode::Unison)
+    {
+        if (note != unisonNote)
+            return; // an older note was released; the sounding one stays
+
+        // Last-note priority: fall back to the most recent other note still held.
+        int fallback = -1; float fallbackVel = 1.0f;
+        if (! arp.isEnabled())
+            for (int i = heldCount - 1; i >= 0 && fallback < 0; --i)
+                if (heldStack[(size_t) i] != note)
+                    { fallback = heldStack[(size_t) i]; fallbackVel = heldVelocity[(size_t) i]; }
+
+        if (fallback >= 0)
+            startUnison (fallback, fallbackVel);
+        else
+            for (int i = 0; i < kNumVoices; ++i)
+                if (voices[(size_t) i].isGateOn()) releaseVoice (i);
+        return;
+    }
+
+    for (int i = 0; i < kNumVoices; ++i)
+        if (voices[(size_t) i].isGateOn() && voices[(size_t) i].getNote() == note)
+            releaseVoice (i);
+}
+
+bool Synth::arpTakes (int note) const
+{
+    if (! arp.isEnabled()) return false;
+    // In Split mode the arpeggiator plays the Lower part, as on the Jupiter-8.
+    return keyMode != KeyMode::Split || note < splitPoint;
+}
+
+void Synth::noteOn (int note, float velocity)
+{
+    note &= 127;
+    heldBySustain[(size_t) note] = false;
+
+    // Track held notes (most recent last)
+    for (int i = 0; i < heldCount; ++i)
+        if (heldStack[(size_t) i] == note)
+        {
+            for (int j = i; j < heldCount - 1; ++j) { heldStack[(size_t) j] = heldStack[(size_t) j + 1]; heldVelocity[(size_t) j] = heldVelocity[(size_t) j + 1]; }
+            --heldCount;
+            break;
+        }
+    if (heldCount < (int) heldStack.size())
+    {
+        heldStack[(size_t) heldCount] = note;
+        heldVelocity[(size_t) heldCount] = velocity;
+        ++heldCount;
+    }
+
+    if (arpTakes (note)) arp.noteOn (note, velocity);
+    else                 playNote (note, velocity);
+}
+
 void Synth::noteOff (int note)
 {
-    if (sustain) { heldBySustain[(size_t) (note & 127)] = true; return; }
+    note &= 127;
+    if (sustain) { heldBySustain[(size_t) note] = true; return; }
 
-    for (auto& v : voices)
-        if (v.isGateOn() && v.getNote() == note)
-            v.release();
+    if (arpTakes (note)) arp.noteOff (note);
+    else                 stopNote (note);
+
+    for (int i = 0; i < heldCount; ++i)
+        if (heldStack[(size_t) i] == note)
+        {
+            for (int j = i; j < heldCount - 1; ++j) { heldStack[(size_t) j] = heldStack[(size_t) j + 1]; heldVelocity[(size_t) j] = heldVelocity[(size_t) j + 1]; }
+            --heldCount;
+            break;
+        }
 }
 
 void Synth::allNotesOff()
 {
     heldBySustain.fill (false);
-    for (auto& v : voices) v.release();
+    heldCount = 0;
+    arp.releaseAll();
+    for (int i = 0; i < kNumVoices; ++i)
+        if (voices[(size_t) i].isGateOn()) releaseVoice (i);
 }
 
 int Synth::activeVoiceCount() const
@@ -303,7 +449,7 @@ void Synth::updateLfo (int part, int numSamples)
 {
     const Patch& p = patches[(size_t) part];
     float& ph = lfoPhase[(size_t) part];
-    ph += p.lfoRate * (float) numSamples / sampleRate;
+    ph += p.lfoRate * (float) numSamples / (sampleRate * (float) oversample);
     if (ph >= 1.0f)
     {
         ph -= std::floor (ph);
@@ -321,11 +467,8 @@ void Synth::updateLfo (int part, int numSamples)
     partControl[(size_t) part].lfo = v;
 }
 
-void Synth::render (float* left, float* right, int numSamples)
+void Synth::renderVoices (float* left, float* right, int numSamples)
 {
-    std::fill (left,  left  + numSamples, 0.0f);
-    std::fill (right, right + numSamples, 0.0f);
-
     for (int start = 0; start < numSamples; start += kControlBlock)
     {
         const int n = std::min (kControlBlock, numSamples - start);
@@ -336,6 +479,68 @@ void Synth::render (float* left, float* right, int numSamples)
         {
             const int part = v.getPart();
             v.render (left + start, right + start, n, patches[(size_t) part], partControl[(size_t) part], global);
+        }
+    }
+}
+
+void Synth::renderOversampled (float* left, float* right, int numSamples)
+{
+    if (oversample == 1)
+    {
+        std::fill (left,  left  + numSamples, 0.0f);
+        std::fill (right, right + numSamples, 0.0f);
+        renderVoices (left, right, numSamples);
+        return;
+    }
+
+    for (int start = 0; start < numSamples; start += kChunk)
+    {
+        const int n = std::min (kChunk, numSamples - start);
+        const int m = n * 2;
+        std::fill (osLeft.begin(),  osLeft.begin()  + m, 0.0f);
+        std::fill (osRight.begin(), osRight.begin() + m, 0.0f);
+        renderVoices (osLeft.data(), osRight.data(), m);
+
+        for (int i = 0; i < n; ++i)
+        {
+            left[start + i]  = decimLeft.process  (osLeft[(size_t) (2 * i)],  osLeft[(size_t) (2 * i + 1)]);
+            right[start + i] = decimRight.process (osRight[(size_t) (2 * i)], osRight[(size_t) (2 * i + 1)]);
+        }
+    }
+}
+
+void Synth::render (float* left, float* right, int numSamples)
+{
+    int pos = 0;
+    while (pos < numSamples)
+    {
+        int n = numSamples - pos;
+        if (arp.isEnabled())
+            n = std::min (n, arp.samplesUntilNextEvent());
+
+        if (n > 0)
+        {
+            renderOversampled (left + pos, right + pos, n);
+            arp.advance (n);
+            pos += n;
+        }
+
+        if (arp.isEnabled() && arp.samplesUntilNextEvent() == 0)
+        {
+            Arpeggiator::Event events[2];
+            const int count = arp.popEvents (events);
+            for (int e = 0; e < count; ++e)
+            {
+                if (events[e].on) playNote (events[e].note, events[e].velocity);
+                else              stopNote (events[e].note);
+            }
+            if (count == 0 && n == 0)
+            {
+                // Nothing fired although an event was due: render one sample to make progress.
+                renderOversampled (left + pos, right + pos, 1);
+                arp.advance (1);
+                ++pos;
+            }
         }
     }
 }
