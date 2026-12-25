@@ -1,0 +1,56 @@
+Reference,Value,Footprint,Note
+C1,100n,Capacitor_SMD:C_0805_2012Metric,slot 0
+C2,100n,Capacitor_SMD:C_0805_2012Metric,slot 0
+C3,100n,Capacitor_SMD:C_0805_2012Metric,slot 0
+C4,100n,Capacitor_SMD:C_0805_2012Metric,slot 1
+C5,100n,Capacitor_SMD:C_0805_2012Metric,slot 1
+C6,100n,Capacitor_SMD:C_0805_2012Metric,slot 1
+C7,100n,Capacitor_SMD:C_0805_2012Metric,slot 2
+C8,100n,Capacitor_SMD:C_0805_2012Metric,slot 2
+C9,100n,Capacitor_SMD:C_0805_2012Metric,slot 2
+C10,100n,Capacitor_SMD:C_0805_2012Metric,slot 3
+C11,100n,Capacitor_SMD:C_0805_2012Metric,slot 3
+C12,100n,Capacitor_SMD:C_0805_2012Metric,slot 3
+C13,100n,Capacitor_SMD:C_0805_2012Metric,slot 4
+C14,100n,Capacitor_SMD:C_0805_2012Metric,slot 4
+C15,100n,Capacitor_SMD:C_0805_2012Metric,slot 4
+C16,100n,Capacitor_SMD:C_0805_2012Metric,slot 5
+C17,100n,Capacitor_SMD:C_0805_2012Metric,slot 5
+C18,100n,Capacitor_SMD:C_0805_2012Metric,slot 5
+C19,100n,Capacitor_SMD:C_0805_2012Metric,slot 6
+C20,100n,Capacitor_SMD:C_0805_2012Metric,slot 6
+C21,100n,Capacitor_SMD:C_0805_2012Metric,slot 6
+C22,100n,Capacitor_SMD:C_0805_2012Metric,slot 7
+C23,100n,Capacitor_SMD:C_0805_2012Metric,slot 7
+C24,100n,Capacitor_SMD:C_0805_2012Metric,slot 7
+C25,100n,Capacitor_SMD:C_0805_2012Metric,service slot
+C26,100n,Capacitor_SMD:C_0805_2012Metric,service slot
+C27,100n,Capacitor_SMD:C_0805_2012Metric,service slot
+C101,470u 25V,Capacitor_THT:CP_Radial_D10.0mm_P5.00mm,bulk
+C102,220u 10V,Capacitor_THT:CP_Radial_D10.0mm_P5.00mm,bulk
+C103,470u 25V,Capacitor_THT:CP_Radial_D10.0mm_P5.00mm,bulk
+D101,LED green,LED_SMD:LED_0805_2012Metric,supply indicator
+D102,LED green,LED_SMD:LED_0805_2012Metric,supply indicator
+D103,LED green,LED_SMD:LED_0805_2012Metric,supply indicator
+F101,1.5A hold,Fuse:Fuse_1812_4532Metric,"resettable fuse, +15 V"
+F102,1.5A hold,Fuse:Fuse_1812_4532Metric,"resettable fuse, -15 V"
+F103,1.1A hold,Fuse:Fuse_1812_4532Metric,"resettable fuse, +5 V"
+J1,DIN41612 C 2x32 female,Connector_DIN:DIN41612_C_2x32_Female_Vertical_THT,"voice card 0 (voices 0, 1)"
+J2,DIN41612 C 2x32 female,Connector_DIN:DIN41612_C_2x32_Female_Vertical_THT,"voice card 1 (voices 2, 3)"
+J3,DIN41612 C 2x32 female,Connector_DIN:DIN41612_C_2x32_Female_Vertical_THT,"voice card 2 (voices 4, 5)"
+J4,DIN41612 C 2x32 female,Connector_DIN:DIN41612_C_2x32_Female_Vertical_THT,"voice card 3 (voices 6, 7)"
+J5,DIN41612 C 2x32 female,Connector_DIN:DIN41612_C_2x32_Female_Vertical_THT,"voice card 4 (voices 8, 9)"
+J6,DIN41612 C 2x32 female,Connector_DIN:DIN41612_C_2x32_Female_Vertical_THT,"voice card 5 (voices 10, 11)"
+J7,DIN41612 C 2x32 female,Connector_DIN:DIN41612_C_2x32_Female_Vertical_THT,"voice card 6 (voices 12, 13)"
+J8,DIN41612 C 2x32 female,Connector_DIN:DIN41612_C_2x32_Female_Vertical_THT,"voice card 7 (voices 14, 15)"
+J9,DIN41612 C 2x32 female,Connector_DIN:DIN41612_C_2x32_Female_Vertical_THT,test or extender card: close JP1-JP4 to make it card 7 (leave slot 7 empty)
+J101,POWER IN,"TerminalBlock_Phoenix:TerminalBlock_Phoenix_MKDS-1,5-5-5.08_1x05_P5.08mm_Horizontal","1 +15 V, 2 GND, 3 -15 V, 4 +5 V, 5 GND"
+J102,MASTER,Connector_IDC:IDC-Header_2x10_P2.54mm_Vertical,ribbon to the master board
+J103,OUTPUT,Connector_IDC:IDC-Header_2x08_P2.54mm_Vertical,ribbon to the output board
+JP1,solder jumper,Jumper:SolderJumper-2_P1.3mm_Open_RoundedPad1.0x1.5mm,chip select of card 7
+JP2,solder jumper,Jumper:SolderJumper-2_P1.3mm_Open_RoundedPad1.0x1.5mm,ID bit 0
+JP3,solder jumper,Jumper:SolderJumper-2_P1.3mm_Open_RoundedPad1.0x1.5mm,ID bit 1
+JP4,solder jumper,Jumper:SolderJumper-2_P1.3mm_Open_RoundedPad1.0x1.5mm,ID bit 2
+R101,10k,Resistor_SMD:R_0805_2012Metric,+15V LED current
+R102,2.2k,Resistor_SMD:R_0805_2012Metric,+5V LED current
+R103,10k,Resistor_SMD:R_0805_2012Metric,-15 V LED current

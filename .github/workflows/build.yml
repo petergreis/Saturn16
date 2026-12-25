@@ -109,7 +109,7 @@ jobs:
 
       - name: Regenerate the schematics and compare
         run: |
-          for board in voice-card master-board output-board; do
+          for board in voice-card master-board output-board backplane; do
             cd hardware/$board
             rm -rf /tmp/regen && mkdir -p /tmp/regen
             python3 generator/build.py /tmp/regen
@@ -128,6 +128,9 @@ jobs:
           python3 hardware/master-board/generator/check_pins.py /tmp/mnet.xml firmware/master_teensy/src/board.h
           kicad-cli sch export netlist --format kicadxml -o /tmp/onet.xml hardware/output-board/kicad/saturn16_output.kicad_sch
           python3 hardware/common/ercheck.py /tmp/onet.xml hardware/output-board/kicad/flagged-nets.txt
+          kicad-cli sch export netlist --format kicadxml -o /tmp/bnet.xml hardware/backplane/kicad/saturn16_backplane.kicad_sch
+          python3 hardware/common/ercheck.py /tmp/bnet.xml hardware/backplane/kicad/flagged-nets.txt
+          python3 hardware/common/check_interconnect.py /tmp/net.xml /tmp/mnet.xml /tmp/onet.xml /tmp/bnet.xml
 
       - name: SPICE checks
         run: |

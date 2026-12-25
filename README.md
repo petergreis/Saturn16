@@ -224,6 +224,7 @@ tests/                 render_test, protocol_test, plugin_smoke, ui_snapshot; da
 hardware/voice-card/   Voice card schematics (KiCad), generator, SPICE checks
 hardware/master-board/ Master board schematics (KiCad)
 hardware/output-board/ Output board schematics (KiCad), SPICE check
+hardware/backplane/    Backplane schematics (KiCad)
 hardware/common/       Shared schematic generator code and checks
 firmware/              Hardware firmware (see firmware/README.md)
   core/                Board-independent logic: master controller, voice card, autotune
@@ -267,6 +268,9 @@ Also done:
 - **Output board schematic** (KiCad, rev A): part buses to six impedance-balanced outputs
   (Mix, Upper, Lower), noise source; bus converters checked in SPICE
   ([hardware/output-board](hardware/output-board/README.md))
+- **Backplane schematic** (KiCad, rev A): eight voice-card slots and a service slot, power entry
+  with resettable fuses, ribbons to the master and output boards. A check in CI compares all
+  four boards pin by pin ([hardware/backplane](hardware/backplane/README.md))
 - **Hardware firmware** for the Teensy 4.1 master and the RP2350 voice cards: same engine and
   protocol as the plugin, 10 kHz CVs, autotune, SD patch bank, MIDI and USB MIDI.
   Builds for both boards in CI and runs as a full-system simulation
@@ -276,7 +280,7 @@ Next up:
 
 - Breadboard one voice and confirm the voice-card schematic (see
   [hardware/voice-card/DESIGN.md](hardware/voice-card/DESIGN.md)), then lay out the PCB
-- Hardware phase 3: front panel; then the backplane
+- Hardware phase 3: the front panel
 - Re-run the voicing jobs against a real Jupiter-8 or MKS-80 when one is available
 
 ## Notes

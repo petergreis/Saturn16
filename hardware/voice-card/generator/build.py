@@ -7,7 +7,7 @@ library (found automatically, or set KICAD7_SYMBOL_DIR).
 """
 import json, os, sys, csv
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "common"))
-import kigen, mklib
+import kigen, mklib, pinmaps
 
 OUT = sys.argv[1] if len(sys.argv) > 1 else "proj"
 PROJECT = "saturn16_voicecard"
@@ -337,17 +337,7 @@ def power_sheet():
     s = kigen.Sheet(src, "Saturn 16 voice card - power and backplane", "power.kicad_sch", paper="A3", project=PROJECT)
     refs = Refs(0)
     s.text("POWER AND BACKPLANE  (DIN 41612 type C, 2 x 32, rows a and c)", 20, 18, 2.5, True)
-    m = {}
-    def rows(nums, net):
-        for r in nums:
-            for col in "ac": m[f"{col}{r}"] = net
-    rows([1, 2], "+15V"); rows([3], "GND"); rows([4, 5], "-15V"); rows([6], "GND"); rows([7], "+5V"); rows([8], "GND")
-    m.update({"a9": "BUS_SCK", "c9": "GND", "a10": "BUS_MOSI", "c10": "GND", "a11": "BUS_CS", "c11": "REPLY",
-              "a12": "ID0", "c12": "ID1", "a13": "ID2", "c13": "GND", "a14": "NOISE", "c14": "GND",
-              "a15": "UPPER_L", "c15": "UPPER_R", "a16": "GND", "c16": "GND", "a17": "LOWER_L", "c17": "LOWER_R"})
-    rows([18], "GND")
-    for r in range(19, 32): rows([r], None)
-    rows([32], "GND")
+    m = pinmaps.voice_slot()
     sig = {"BUS_SCK", "BUS_MOSI", "BUS_CS", "REPLY", "ID0", "ID1", "ID2", "NOISE", "UPPER_L", "UPPER_R", "LOWER_L", "LOWER_R"}
     ic(s, refs, "Connector:DIN41612_02x32_AC", "DIN41612 C 2x32 male", 60, 110, m,
        "Connector_DIN:DIN41612_C_2x32_Male_Horizontal_THT", "backplane connector", glob=sig, ref="J1")

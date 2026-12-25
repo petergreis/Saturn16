@@ -7,7 +7,7 @@ Design notes: hardware/master-board/DESIGN.md. Pins match firmware/master_teensy
 import json, os, sys, csv
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(HERE, "..", "..", "common"))
-import kigen, layout
+import kigen, layout, pinmaps
 from layout import BOM, FLAGS, Refs, Grid, ic, decouple, R0805, C0805, C1206
 from symgen import symbol
 
@@ -181,8 +181,7 @@ def bus_sheet():
     gr.C("100n", "+3V3", "GND", ""); gr.C("100n", "+3V3", "GND", "")
 
     j = refs("J")
-    m = {"1": "GND", "2": "SCK", "3": "GND", "4": "MOSI", "5": "GND", "6": "REPLY", "7": "CSO0", "8": "CSO1", "9": "CSO2", "10": "CSO3",
-         "11": "CSO4", "12": "CSO5", "13": "CSO6", "14": "CSO7", "15": "GND", "16": "GND", "17": "+5V", "18": "+5V", "19": "GND", "20": "GND"}
+    m = dict(pinmaps.MASTER_RIBBON)
     ic(s, refs, "Connector_Generic:Conn_02x10_Odd_Even", "BACKPLANE", 330, 80, m, IDC20,
        "ribbon to the backplane: bus, reply line, +5 V in", ref=j)
 

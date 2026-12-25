@@ -7,7 +7,7 @@ Design notes: hardware/output-board/DESIGN.md.
 import json, os, sys, csv
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(HERE, "..", "..", "common"))
-import kigen
+import kigen, pinmaps
 from layout import BOM, FLAGS, Refs, Grid, ic, decouple, R0805, C0805, C1206, TRIM
 
 OUT = sys.argv[1] if len(sys.argv) > 1 else "kicad"
@@ -133,8 +133,7 @@ def noise_sheet():
 
     s.text("CONNECTION TO THE BACKPLANE  (2 x 8 ribbon; a ground between every bus)", 20, 200, 2.0, True)
     j = refs("J")
-    m = {"1": "GND", "2": "UPPER_L", "3": "GND", "4": "UPPER_R", "5": "GND", "6": "LOWER_L", "7": "GND", "8": "LOWER_R",
-         "9": "GND", "10": "NOISE", "11": "GND", "12": "GND", "13": "+15V", "14": "-15V", "15": "+15V", "16": "-15V"}
+    m = dict(pinmaps.OUTPUT_RIBBON)
     ic(s, refs, "Connector_Generic:Conn_02x08_Odd_Even", "BACKPLANE", 60, 235, m, IDC16,
        "ribbon from the backplane: four part buses, noise, +-15 V", glob={"UPPER_L", "UPPER_R", "LOWER_L", "LOWER_R", "NOISE"}, ref=j)
     for i, net in enumerate(["+15V", "-15V", "GND"]):
