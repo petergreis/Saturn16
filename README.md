@@ -6,6 +6,8 @@ Saturn 16 is a 16-voice, two-part polyphonic synthesizer plugin built around the
 architecture of the Roland Jupiter-8. It runs as VST3, AU and a standalone app on macOS,
 and as VST3 and standalone on Windows and Linux.
 
+![The Saturn 16 panel](docs/images/panel.png)
+
 It is the software twin of the **Saturn 16 rack**, a planned 16-voice analog hardware synth.
 The sound engine is plain C++ with no framework dependency, so the same voice-assignment,
 envelope and patch code can later run on the hardware's microcontrollers.
