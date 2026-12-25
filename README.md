@@ -261,7 +261,8 @@ Also done:
   AS2164, a Pico 2, three AD5676R DACs; CV scaling checked in SPICE
   ([hardware/voice-card](hardware/voice-card/README.md)); passes KiCad's rules check
 - **Master board schematic** (KiCad, rev A): Teensy 4.1, MIDI In/Out/Thru, USB device and
-  host, backplane drivers, front-panel connector ([hardware/master-board](hardware/master-board/README.md))
+  host, backplane drivers, front-panel connector ([hardware/master-board](hardware/master-board/README.md));
+  passes KiCad's rules check
 - **Hardware firmware** for the Teensy 4.1 master and the RP2350 voice cards: same engine and
   protocol as the plugin, 10 kHz CVs, autotune, SD patch bank, MIDI and USB MIDI.
   Builds for both boards in CI and runs as a full-system simulation

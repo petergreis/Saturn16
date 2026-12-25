@@ -10,7 +10,8 @@ firmware ([`firmware/master_teensy`](../../firmware/master_teensy), [`firmware/c
 It is a small digital board. The audio summing and the noise source are not on it: they belong
 on the output board, next to the audio jacks.
 
-**Status:** the schematic is connected and its pins match the firmware (`firmware/master_teensy/src/board.h`,
+**Status:** the schematic passes KiCad's electrical rules check with no violations (KiCad 10.0.9),
+and its pins match the firmware (`firmware/master_teensy/src/board.h`,
 checked automatically against the netlist). Nothing has been built yet.
 
 ## Sheets

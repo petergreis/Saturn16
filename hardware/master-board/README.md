@@ -10,7 +10,7 @@ bus to the cards and the front-panel connector. Design notes: [DESIGN.md](DESIGN
 | [`bom.csv`](bom.csv) | Bill of materials |
 | `generator/` | Python that writes the KiCad files (shared code in `hardware/common`) |
 
-KiCad's electrical rules check (KiCad 8 or newer):
+KiCad's electrical rules check (KiCad 8 or newer); rev A passes with no violations (KiCad 10.0.9):
 
 ```sh
 /Applications/KiCad/KiCad.app/Contents/MacOS/kicad-cli sch erc \
