@@ -47,6 +47,7 @@ juce_add_plugin(Saturn16
     PLUGIN_MANUFACTURER_CODE Pgrs
     PLUGIN_CODE             Sa16
     PRODUCT_NAME            "Saturn 16"
+    ICON_BIG                "${CMAKE_CURRENT_SOURCE_DIR}/Resources/icon.png"
     IS_SYNTH                TRUE
     NEEDS_MIDI_INPUT        TRUE
     NEEDS_MIDI_OUTPUT       FALSE
