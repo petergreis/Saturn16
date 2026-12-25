@@ -100,6 +100,9 @@ private:
 
     // Globals
     float bendSemitones = 0.0f, modWheel = 0.0f, pressure = 0.0f, glideSeconds = 0.0f, masterTune = 0.0f;
+    // Master volume as output VCA gain. The VCAs can't go above unity, so they run 6 dB down and
+    // the output board's converters add the 6 dB back: 0 dB volume = 0.5 here, +6 dB = 1.
+    float volumeGain = 0.5f;
     Expression expression;
 
     Calibration cal;

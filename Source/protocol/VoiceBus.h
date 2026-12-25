@@ -48,6 +48,7 @@ enum class Global : uint8_t
     AtToVibrato   = 8,
     MasterTune    = 9,  // cents
     AllVoicesOff  = 10, // value ignored: every envelope to idle at once
+    Volume        = 11, // master volume in 0.01 dB (-6000 .. +600)
 };
 
 // Pong status flags

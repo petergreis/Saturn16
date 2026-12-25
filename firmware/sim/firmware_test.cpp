@@ -271,6 +271,21 @@ int main (int argc, char** argv)
         CHECK (loudest < 0.01f);                                  // released and decayed
     }
 
+    // --- master volume reaches the output VCAs (6 dB below unity at 0 dB) -----------------
+    {
+        rig.midi ({ 0x90, 60, 100 });
+        rig.run (300);
+        const auto g = rig.gates();
+        const float at0 = g.empty() ? 0.0f : rig.cv (g[0]).vcaL;
+        rig.master.setGlobal (G::volume, -6.0f);
+        rig.run (2);
+        const float atMinus6 = g.empty() ? 0.0f : rig.cv (g[0]).vcaL;
+        CHECK (at0 > 0.05f && std::fabs (atMinus6 / at0 - 0.5012f) < 0.01f);
+        rig.master.setGlobal (G::volume, 0.0f);
+        rig.midi ({ 0x80, 60, 0 });
+        rig.run (600);
+    }
+
     // --- Dual: one note plays a voice on an Upper card (0-3) and one on a Lower card (4-7) -
     {
         rig.master.setGlobal (G::keyMode, 1.0f);

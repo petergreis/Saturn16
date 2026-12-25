@@ -66,6 +66,7 @@ checks against JUCE's own parameter ranges.
 | 4–8 | VelToVcf, VelToVca, AtToVcf, AtToVca, AtToVibrato | amounts, 0–32767 |
 | 9 | MasterTune | cents |
 | 10 | AllVoicesOff | value ignored; every envelope goes idle at once |
+| 11 | Volume | master volume in 0.01 dB; the cards run their output VCAs 6 dB down so +6 dB fits |
 
 **Ping and replies.** The master pings one card every 10 ms, so each card is seen every 80 ms.
 The card answers with any queued replies (TuneResults after a tune) followed by a Pong. Pong

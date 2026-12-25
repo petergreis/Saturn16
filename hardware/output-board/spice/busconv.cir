@@ -1,0 +1,29 @@
+* Saturn 16 output board: bus current-to-voltage converter with backplane capacitance
+* NE5532 as a two-pole op-amp (10 MHz gain-bandwidth, second pole 25 MHz).
+* Sweeps the bus capacitance for the chosen feedback capacitor (cf) and series resistor (rs).
+.param cbus=1n cf=330p rs=100
+Iin 0 bus AC 50u
+Cb bus 0 {cbus}
+Rs bus sj {rs}
+Rf out sj 20k
+Cf out sj {cf}
+Gm 0 n1 0 sj 1e-3
+R1 n1 0 1e8
+C1 n1 0 1.59e-9
+E2 n2 0 n1 0 1
+R2 n2 out2 1k
+C2 out2 0 6.4p
+Eo out 0 out2 0 1
+.control
+let results = vector(0)
+foreach c 220p 1n 2.2n 4.7n
+  alterparam cbus = $c
+  reset
+  ac dec 100 10 10Meg
+  meas ac v1k find vm(out) at=1k
+  meas ac vpk max vm(out)
+  meas ac f3 when vdb(out)=-3.0103 cross=last
+  echo "RESULT cbus=$c v1k=$&v1k peak=$&vpk f3=$&f3"
+end
+.endc
+.end

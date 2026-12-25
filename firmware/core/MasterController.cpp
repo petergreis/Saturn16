@@ -79,6 +79,7 @@ void MasterController::sendGlobalsToCards()
     encoder.global (bus::Global::AtToVcf, amount (G::atToVcf));
     encoder.global (bus::Global::AtToVca, amount (G::atToVca));
     encoder.global (bus::Global::AtToVibrato, amount (G::atToVibrato));
+    encoder.global (bus::Global::Volume, (int) std::lround (globals[G::volume] * 100.0f));
 }
 
 void MasterController::sendFullState()

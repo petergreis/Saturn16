@@ -1,0 +1,92 @@
+Reference,Value,Footprint,Note
+C1,330p C0G,Capacitor_SMD:C_0805_2012Metric,
+C2,330p C0G,Capacitor_SMD:C_0805_2012Metric,
+C3,330p C0G,Capacitor_SMD:C_0805_2012Metric,
+C4,330p C0G,Capacitor_SMD:C_0805_2012Metric,
+C5,22u NP,Capacitor_THT:C_Radial_D6.3mm_H11.0mm_P2.50mm,keeps DC off the jack
+C6,22u NP,Capacitor_THT:C_Radial_D6.3mm_H11.0mm_P2.50mm,keeps DC off the jack
+C7,22u NP,Capacitor_THT:C_Radial_D6.3mm_H11.0mm_P2.50mm,keeps DC off the jack
+C8,22u NP,Capacitor_THT:C_Radial_D6.3mm_H11.0mm_P2.50mm,keeps DC off the jack
+C9,22u NP,Capacitor_THT:C_Radial_D6.3mm_H11.0mm_P2.50mm,keeps DC off the jack
+C10,22u NP,Capacitor_THT:C_Radial_D6.3mm_H11.0mm_P2.50mm,keeps DC off the jack
+C11,100n,Capacitor_SMD:C_0805_2012Metric,decoupling
+C12,100n,Capacitor_SMD:C_0805_2012Metric,decoupling
+C13,100n,Capacitor_SMD:C_0805_2012Metric,decoupling
+C14,100n,Capacitor_SMD:C_0805_2012Metric,decoupling
+C15,100n,Capacitor_SMD:C_0805_2012Metric,decoupling
+C16,100n,Capacitor_SMD:C_0805_2012Metric,decoupling
+C17,100n,Capacitor_SMD:C_0805_2012Metric,decoupling
+C18,100n,Capacitor_SMD:C_0805_2012Metric,decoupling
+C19,100n,Capacitor_SMD:C_0805_2012Metric,decoupling
+C20,100n,Capacitor_SMD:C_0805_2012Metric,decoupling
+C101,1u,Capacitor_SMD:C_0805_2012Metric,
+C102,10u,Capacitor_SMD:C_1206_3216Metric,AC gain only: no DC offset
+C103,1u,Capacitor_SMD:C_0805_2012Metric,
+C104,100p,Capacitor_SMD:C_0805_2012Metric,rolls off above about 30 kHz
+C105,100n,Capacitor_SMD:C_0805_2012Metric,decoupling
+C106,100n,Capacitor_SMD:C_0805_2012Metric,decoupling
+C107,22u 25V,Capacitor_SMD:C_1210_3225Metric,
+C108,22u 25V,Capacitor_SMD:C_1210_3225Metric,
+J1,MIX L 6.35 mm TRS,Connector_Audio:Jack_6.35mm_Neutrik_NMJ6HCD2_Horizontal,impedance-balanced line output
+J2,MIX R 6.35 mm TRS,Connector_Audio:Jack_6.35mm_Neutrik_NMJ6HCD2_Horizontal,impedance-balanced line output
+J3,UPPER L 6.35 mm TRS,Connector_Audio:Jack_6.35mm_Neutrik_NMJ6HCD2_Horizontal,impedance-balanced line output
+J4,UPPER R 6.35 mm TRS,Connector_Audio:Jack_6.35mm_Neutrik_NMJ6HCD2_Horizontal,impedance-balanced line output
+J5,LOWER L 6.35 mm TRS,Connector_Audio:Jack_6.35mm_Neutrik_NMJ6HCD2_Horizontal,impedance-balanced line output
+J6,LOWER R 6.35 mm TRS,Connector_Audio:Jack_6.35mm_Neutrik_NMJ6HCD2_Horizontal,impedance-balanced line output
+J101,BACKPLANE,Connector_IDC:IDC-Header_2x08_P2.54mm_Vertical,"ribbon from the backplane: four part buses, noise, +-15 V"
+Q101,2N3904,Package_TO_SOT_THT:TO-92_Inline,noise diode: emitter-base junction in breakdown; select for level
+R1,100,Resistor_SMD:R_0805_2012Metric,isolates the bus capacitance
+R2,20k 1%,Resistor_SMD:R_0805_2012Metric,
+R3,100,Resistor_SMD:R_0805_2012Metric,isolates the bus capacitance
+R4,20k 1%,Resistor_SMD:R_0805_2012Metric,
+R5,100,Resistor_SMD:R_0805_2012Metric,isolates the bus capacitance
+R6,20k 1%,Resistor_SMD:R_0805_2012Metric,
+R7,100,Resistor_SMD:R_0805_2012Metric,isolates the bus capacitance
+R8,20k 1%,Resistor_SMD:R_0805_2012Metric,
+R9,10k 1%,Resistor_SMD:R_0805_2012Metric,
+R10,10k 1%,Resistor_SMD:R_0805_2012Metric,
+R11,10k 1%,Resistor_SMD:R_0805_2012Metric,unity gain
+R12,100k,Resistor_SMD:R_0805_2012Metric,bleeds the coupling cap: no plug-in thump
+R13,100,Resistor_SMD:R_0805_2012Metric,"build-out: drives cables, survives shorts"
+R14,100,Resistor_SMD:R_0805_2012Metric,impedance-balanced: ring matches tip
+R15,10k 1%,Resistor_SMD:R_0805_2012Metric,
+R16,10k 1%,Resistor_SMD:R_0805_2012Metric,
+R17,10k 1%,Resistor_SMD:R_0805_2012Metric,unity gain
+R18,100k,Resistor_SMD:R_0805_2012Metric,bleeds the coupling cap: no plug-in thump
+R19,100,Resistor_SMD:R_0805_2012Metric,"build-out: drives cables, survives shorts"
+R20,100,Resistor_SMD:R_0805_2012Metric,impedance-balanced: ring matches tip
+R21,10k 1%,Resistor_SMD:R_0805_2012Metric,
+R22,10k 1%,Resistor_SMD:R_0805_2012Metric,unity gain
+R23,100k,Resistor_SMD:R_0805_2012Metric,bleeds the coupling cap: no plug-in thump
+R24,100,Resistor_SMD:R_0805_2012Metric,"build-out: drives cables, survives shorts"
+R25,100,Resistor_SMD:R_0805_2012Metric,impedance-balanced: ring matches tip
+R26,10k 1%,Resistor_SMD:R_0805_2012Metric,
+R27,10k 1%,Resistor_SMD:R_0805_2012Metric,unity gain
+R28,100k,Resistor_SMD:R_0805_2012Metric,bleeds the coupling cap: no plug-in thump
+R29,100,Resistor_SMD:R_0805_2012Metric,"build-out: drives cables, survives shorts"
+R30,100,Resistor_SMD:R_0805_2012Metric,impedance-balanced: ring matches tip
+R31,10k 1%,Resistor_SMD:R_0805_2012Metric,
+R32,10k 1%,Resistor_SMD:R_0805_2012Metric,unity gain
+R33,100k,Resistor_SMD:R_0805_2012Metric,bleeds the coupling cap: no plug-in thump
+R34,100,Resistor_SMD:R_0805_2012Metric,"build-out: drives cables, survives shorts"
+R35,100,Resistor_SMD:R_0805_2012Metric,impedance-balanced: ring matches tip
+R36,10k 1%,Resistor_SMD:R_0805_2012Metric,
+R37,10k 1%,Resistor_SMD:R_0805_2012Metric,unity gain
+R38,100k,Resistor_SMD:R_0805_2012Metric,bleeds the coupling cap: no plug-in thump
+R39,100,Resistor_SMD:R_0805_2012Metric,"build-out: drives cables, survives shorts"
+R40,100,Resistor_SMD:R_0805_2012Metric,impedance-balanced: ring matches tip
+R101,100k,Resistor_SMD:R_0805_2012Metric,about 70 uA through the junction
+R102,100k,Resistor_SMD:R_0805_2012Metric,
+R103,47k,Resistor_SMD:R_0805_2012Metric,
+R104,1k,Resistor_SMD:R_0805_2012Metric,
+R105,100k,Resistor_SMD:R_0805_2012Metric,
+R106,4.7k,Resistor_SMD:R_0805_2012Metric,
+R107,4.7k,Resistor_SMD:R_0805_2012Metric,
+R108,100,Resistor_SMD:R_0805_2012Metric,to the backplane
+RV101,50k,Potentiometer_THT:Potentiometer_Bourns_3296W_Vertical,noise level: about 10 Vpp at NOISE
+U1,NE5532,Package_SO:SOIC-8_3.9x4.9mm_P1.27mm,bus current to voltage
+U2,NE5532,Package_SO:SOIC-8_3.9x4.9mm_P1.27mm,bus current to voltage
+U3,NE5532,Package_SO:SOIC-8_3.9x4.9mm_P1.27mm,low-noise dual op-amp
+U4,NE5532,Package_SO:SOIC-8_3.9x4.9mm_P1.27mm,low-noise dual op-amp
+U5,NE5532,Package_SO:SOIC-8_3.9x4.9mm_P1.27mm,low-noise dual op-amp
+U101,NE5532,Package_SO:SOIC-8_3.9x4.9mm_P1.27mm,noise amplifier

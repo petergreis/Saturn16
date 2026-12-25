@@ -93,6 +93,7 @@ void VoiceCard::handle (const bus::Message& m)
                 case bus::Global::AtToVca:      expression.atToVca = v / 32767.0f; break;
                 case bus::Global::AtToVibrato:  expression.atToVibrato = v / 32767.0f; break;
                 case bus::Global::MasterTune:   masterTune = v / 100.0f; break;
+                case bus::Global::Volume:       volumeGain = std::min (1.0f, std::pow (10.0f, (v / 100.0f - 6.0f) / 20.0f)); break;
                 case bus::Global::AllVoicesOff:
                     for (auto& voice : voices) { voice.gate = false; voice.env1.reset(); voice.env2.reset(); }
                     break;
@@ -209,8 +210,8 @@ void VoiceCard::computeVoice (int vi, float dt)
     const float velGain = 1.0f - ex.velToVca * (1.0f - v.velocity);
     const float pressureGain = 1.0f + 0.6f * ex.atToVca * pressure;
     const float amp = std::clamp (e2 * p.vcaLevel * velGain * pressureGain * (1.0f - vcaLfoDepth * (0.5f - 0.5f * lfoNow)), 0.0f, 1.0f);
-    out.vcaL = amp * v.panL;
-    out.vcaR = amp * v.panR;
+    out.vcaL = amp * v.panL * volumeGain;
+    out.vcaR = amp * v.panR * volumeGain;
 
     out.switches = (uint8_t) (((int) p.vco1Wave & 3) | (((int) p.vco2Wave & 3) << 2)
                               | (p.sync ? 0x10 : 0) | (p.slope24 ? 0x20 : 0) | (v.part == 1 ? 0x40 : 0));
