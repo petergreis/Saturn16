@@ -173,7 +173,8 @@ void PatchBrowser::renameSelected()
             }
             case PresetManager::Result::nameTaken:   showMessage ("A patch called \"" + newName + "\" already exists"); break;
             case PresetManager::Result::invalidName: showMessage ("Please enter a name"); break;
-            default:                                 showMessage ("Could not rename the patch file"); break;
+            case PresetManager::Result::notUserPatch:
+            case PresetManager::Result::fileError:   showMessage ("Could not rename the patch file"); break;
         }
     }), true);
 }
