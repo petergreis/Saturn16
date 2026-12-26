@@ -8,6 +8,13 @@ The front panel is drawn as seen from the front, the rear panel as seen from beh
 """
 import json
 import os
+import sys
+
+# ezdxf writes the CLASSES section in set order, which follows Python's per-run hash seed.
+# Fix the seed so the DXFs come out byte-identical on every run.
+if os.environ.get("PYTHONHASHSEED") != "0":
+    os.environ["PYTHONHASHSEED"] = "0"
+    os.execv(sys.executable, [sys.executable] + sys.argv)
 
 import ezdxf
 from ezdxf.enums import TextEntityAlignment
