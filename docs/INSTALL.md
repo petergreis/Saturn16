@@ -10,8 +10,11 @@ Copy the plugins to your user plugin folders:
 | `Saturn 16.component` (Audio Unit) | `~/Library/Audio/Plug-Ins/Components/` |
 | `Saturn 16.app` (standalone) | `/Applications/` or anywhere |
 
-The builds are not signed or notarised, so macOS blocks them at first. After copying, run this
-once in Terminal:
+Release builds are signed with a Developer ID and notarised by Apple, so they open without
+warnings.
+
+Builds from ordinary CI runs (the Actions tab, not Releases) are not signed, and macOS blocks
+them. To use one anyway, run this once in Terminal after copying:
 
 ```sh
 xattr -dr com.apple.quarantine ~/Library/Audio/Plug-Ins/VST3/"Saturn 16.vst3" \

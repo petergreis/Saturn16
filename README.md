@@ -301,7 +301,14 @@ publishes them as a GitHub release:
 The release gets the macOS, Windows and Linux plugin packages, the voice-card (.uf2) and master
 (.hex) firmware, a zip of the schematics, BOMs and panel DXFs, and SHA256SUMS.txt. A tag with a
 suffix (`v0.4.0-beta1`) is marked as a pre-release. The release job stops if the tag doesn't
-match the version in `CMakeLists.txt`. Installation notes: [docs/INSTALL.md](docs/INSTALL.md).
+match the version in `CMakeLists.txt`.
+
+The macOS build of a release is signed with a Developer ID and notarised
+([tools/release](tools/release/macos_sign_notarize.sh)), using the repository secrets
+`MACOS_CERT_P12`, `MACOS_CERT_PASSWORD`, `MACOS_TEAM_ID`, `ASC_KEY_P8`, `ASC_KEY_ID` and
+`ASC_ISSUER_ID`. A tag without these secrets fails rather than publishing an unsigned build. To
+test signing without a release, start the Build workflow by hand (Actions → Build → Run
+workflow). Installation notes: [docs/INSTALL.md](docs/INSTALL.md).
 
 ## Notes
 
