@@ -42,13 +42,23 @@ security set-key-partition-list -S apple-tool:,apple:,codesign: -s -k "$KC_PW" "
 security list-keychains -d user -s "$KC" $(security list-keychains -d user | tr -d '"')
 rm -f "$WORK/cert.p12"
 
+# Apple's Developer ID intermediate certificates, so the identity validates on a fresh runner.
+for ca in DeveloperIDG2CA DeveloperIDCA; do
+  if curl -fsSL "https://www.apple.com/certificateauthority/$ca.cer" -o "$WORK/$ca.cer"; then
+    security import "$WORK/$ca.cer" -k "$KC" > /dev/null 2>&1 || true
+  fi
+done
+
+echo "Identities in the certificate (all, then valid for code signing):"
+security find-identity -p codesigning "$KC" || true
 IDENTITY="$(security find-identity -v -p codesigning "$KC" \
-  | grep "Developer ID Application" | grep "($MACOS_TEAM_ID)" | head -1 | awk '{print $2}')"
-[ -n "$IDENTITY" ] || {
-  echo "error: no 'Developer ID Application ... ($MACOS_TEAM_ID)' identity in the certificate"
-  security find-identity -v -p codesigning "$KC"
+  | grep "Developer ID Application" | grep "($MACOS_TEAM_ID)" | head -1 | awk '{print $2}' || true)"
+if [ -z "$IDENTITY" ]; then
+  echo "error: no valid 'Developer ID Application: ... ($MACOS_TEAM_ID)' identity."
+  echo "Check that MACOS_CERT_P12 is a Developer ID Application certificate exported WITH its"
+  echo "private key, and that MACOS_TEAM_ID matches the team ID in brackets in its name."
   exit 1
-}
+fi
 echo "Signing with $(security find-identity -v -p codesigning "$KC" | grep "$IDENTITY" | cut -d'"' -f2)"
 
 # --- sign (hardened runtime, secure timestamp) -------------------------------------------------
