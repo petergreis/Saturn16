@@ -24,9 +24,6 @@ jobs:
             jobs: 2   # GCC LTO links of three JUCE targets at once run out of memory
     name: ${{ matrix.name }}
     runs-on: ${{ matrix.os }}
-    env:
-      # Sign and notarise the macOS build on version tags and manual runs, when the secrets exist.
-      MACOS_SIGN: ${{ secrets.MACOS_CERT_P12 != '' && secrets.ASC_KEY_P8 != '' && (startsWith(github.ref, 'refs/tags/v') || github.event_name == 'workflow_dispatch') }}
 
     steps:
       # v6 detects SHA-256 repositories (this repo uses SHA-256 object IDs)
@@ -89,25 +86,6 @@ jobs:
               ;;
           esac
           ls -l dist
-
-      - name: Sign and notarise (macOS)
-        if: runner.os == 'macOS' && env.MACOS_SIGN == 'true'
-        env:
-          MACOS_CERT_P12: ${{ secrets.MACOS_CERT_P12 }}
-          MACOS_CERT_PASSWORD: ${{ secrets.MACOS_CERT_PASSWORD }}
-          MACOS_TEAM_ID: ${{ secrets.MACOS_TEAM_ID }}
-          ASC_KEY_P8: ${{ secrets.ASC_KEY_P8 }}
-          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
-          ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
-        run: |
-          VERSION=$(sed -n 's/^project(Saturn16 VERSION \([0-9.]*\).*/\1/p' CMakeLists.txt)
-          tools/release/macos_sign_notarize.sh "dist/Saturn 16 $VERSION macOS" "dist/Saturn16-$VERSION-macOS.zip"
-
-      - name: Refuse an unsigned macOS release
-        if: runner.os == 'macOS' && startsWith(github.ref, 'refs/tags/v') && env.MACOS_SIGN != 'true'
-        run: |
-          echo "::error::Version tag, but the macOS signing secrets are missing: not publishing an unsigned build"
-          exit 1
 
       - name: Upload package
         uses: actions/upload-artifact@v7
@@ -231,10 +209,45 @@ jobs:
           path: dist/*.zip
           if-no-files-found: error
 
+  sign-macos:
+    name: Sign and notarise (macOS)
+    if: startsWith(github.ref, 'refs/tags/v') || github.event_name == 'workflow_dispatch'
+    needs: build
+    runs-on: macos-latest
+    environment: Signing environment
+    steps:
+      - uses: actions/checkout@v6
+
+      - uses: actions/download-artifact@v7
+        with:
+          name: Saturn16-macOS
+          path: unsigned
+
+      - name: Sign, notarise and staple
+        env:
+          MACOS_CERT_P12: ${{ secrets.MACOS_CERT_P12 }}
+          MACOS_CERT_PASSWORD: ${{ secrets.MACOS_CERT_PASSWORD }}
+          MACOS_TEAM_ID: ${{ secrets.MACOS_TEAM_ID }}
+          ASC_KEY_P8: ${{ secrets.ASC_KEY_P8 }}
+          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+        run: |
+          VERSION=$(sed -n 's/^project(Saturn16 VERSION \([0-9.]*\).*/\1/p' CMakeLists.txt)
+          mkdir -p work signed
+          ditto -x -k "unsigned/Saturn16-$VERSION-macOS.zip" work
+          tools/release/macos_sign_notarize.sh "work/Saturn 16 $VERSION macOS" "signed/Saturn16-$VERSION-macOS.zip"
+
+      - name: Upload the signed package
+        uses: actions/upload-artifact@v7
+        with:
+          name: Saturn16-macOS-signed
+          path: signed/*.zip
+          if-no-files-found: error
+
   release:
     name: Publish release
     if: startsWith(github.ref, 'refs/tags/v')
-    needs: [build, firmware, hardware]
+    needs: [build, sign-macos, firmware, hardware]
     runs-on: ubuntu-24.04
     permissions:
       contents: write
@@ -249,8 +262,15 @@ jobs:
 
       - uses: actions/download-artifact@v7
         with:
-          path: artifacts
-          merge-multiple: true
+          path: downloaded
+
+      - name: Collect the release files (signed macOS build in place of the unsigned one)
+        run: |
+          mkdir -p artifacts
+          for d in downloaded/*/; do
+            [ "$(basename "$d")" = "Saturn16-macOS" ] && continue
+            cp "$d"* artifacts/
+          done
 
       - name: Create the release
         env:
