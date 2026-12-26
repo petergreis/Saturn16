@@ -290,6 +290,19 @@ Next up:
   board's panel connector
 - Re-run the voicing jobs against a real Jupiter-8 or MKS-80 when one is available
 
+## Releases
+
+Every push builds the plugins, firmware and hardware files in CI. Pushing a version tag also
+publishes them as a GitHub release:
+
+1. Set the version in `CMakeLists.txt` (`project(Saturn16 VERSION x.y.z ...)`) and commit.
+2. Tag and push: `git tag vx.y.z && git push origin vx.y.z`.
+
+The release gets the macOS, Windows and Linux plugin packages, the voice-card (.uf2) and master
+(.hex) firmware, a zip of the schematics, BOMs and panel DXFs, and SHA256SUMS.txt. A tag with a
+suffix (`v0.4.0-beta1`) is marked as a pre-release. The release job stops if the tag doesn't
+match the version in `CMakeLists.txt`. Installation notes: [docs/INSTALL.md](docs/INSTALL.md).
+
 ## Notes
 
 This repository uses **SHA-256 object IDs**. Use a recent version of Git, and keep

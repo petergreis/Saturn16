@@ -2,6 +2,8 @@ name: Build
 
 on:
   push:
+    branches: ["**"]
+    tags: ["v*"]
   pull_request:
   workflow_dispatch:
 
@@ -52,18 +54,47 @@ jobs:
           if [ "$RUNNER_OS" == "Linux" ]; then RUN="xvfb-run -a"; else RUN=""; fi
           $RUN build/plugin_smoke_artefacts/Release/plugin_smoke$EXE
 
-      - name: Upload plugins
+      - name: Package
+        shell: bash
+        run: |
+          VERSION=$(sed -n 's/^project(Saturn16 VERSION \([0-9.]*\).*/\1/p' CMakeLists.txt)
+          A=build/Saturn16_artefacts/Release
+          [ -d "$A" ] || A=build/Saturn16_artefacts
+          mkdir -p dist
+          case "$RUNNER_OS" in
+            macOS)
+              STAGE="dist/Saturn 16 $VERSION macOS"
+              mkdir -p "$STAGE"
+              cp -R "$A/VST3/Saturn 16.vst3" "$A/AU/Saturn 16.component" "$A/Standalone/Saturn 16.app" "$STAGE/"
+              cp docs/INSTALL.md "$STAGE/INSTALL.md"
+              ditto -c -k --keepParent "$STAGE" "dist/Saturn16-$VERSION-macOS.zip"
+              ;;
+            Windows)
+              STAGE="dist/Saturn 16 $VERSION Windows"
+              mkdir -p "$STAGE"
+              cp -R "$A/VST3/Saturn 16.vst3" "$STAGE/"
+              cp "$A/Standalone/Saturn 16.exe" "$STAGE/"
+              cp docs/INSTALL.md "$STAGE/INSTALL.md"
+              (cd dist && 7z a -tzip "Saturn16-$VERSION-Windows.zip" "Saturn 16 $VERSION Windows" > /dev/null)
+              ;;
+            Linux)
+              STAGE="dist/Saturn 16 $VERSION Linux"
+              mkdir -p "$STAGE"
+              cp -R "$A/VST3/Saturn 16.vst3" "$A/Standalone/Saturn 16" "$STAGE/"
+              cp docs/INSTALL.md "$STAGE/INSTALL.md"
+              tar -C dist -czf "dist/Saturn16-$VERSION-Linux.tar.gz" "Saturn 16 $VERSION Linux"
+              ;;
+          esac
+          ls -l dist
+
+      - name: Upload package
         uses: actions/upload-artifact@v7
         with:
           name: Saturn16-${{ matrix.name }}
           path: |
-            build/Saturn16_artefacts/Release/VST3
-            build/Saturn16_artefacts/Release/AU
-            build/Saturn16_artefacts/Release/Standalone
-            build/Saturn16_artefacts/VST3
-            build/Saturn16_artefacts/Standalone
-            saturn16_test.wav
-          if-no-files-found: warn
+            dist/*.zip
+            dist/*.tar.gz
+          if-no-files-found: error
 
   firmware:
     name: Firmware (RP2350 card, Teensy 4.1 master)
@@ -87,14 +118,20 @@ jobs:
       - name: Master (Teensy core from GitHub)
         run: bash firmware/master_teensy/ci_build.sh "$RUNNER_TEMP/teensy"
 
+      - name: Package firmware
+        run: |
+          VERSION=$(sed -n 's/^project(Saturn16 VERSION \([0-9.]*\).*/\1/p' CMakeLists.txt)
+          mkdir -p dist
+          cp build-card/saturn16_card.uf2 "dist/saturn16-card-$VERSION.uf2"
+          cp "$RUNNER_TEMP/teensy/saturn16_master.hex" "dist/saturn16-master-$VERSION.hex"
+          ls -l dist
+
       - name: Upload firmware
         uses: actions/upload-artifact@v7
         with:
           name: Saturn16-firmware
-          path: |
-            build-card/saturn16_card.uf2
-            build-card/saturn16_card.elf
-            ${{ runner.temp }}/teensy/saturn16_master.hex
+          path: dist/*
+          if-no-files-found: error
 
   hardware:
     name: Hardware (schematic checks)
@@ -149,3 +186,57 @@ jobs:
           ngspice -b cv.cir | tee cv.log
           cd ../../output-board/spice
           ngspice -b busconv.cir | tee busconv.log
+
+      - name: Package hardware files
+        run: |
+          VERSION=$(sed -n 's/^project(Saturn16 VERSION \([0-9.]*\).*/\1/p' CMakeLists.txt)
+          D="saturn16-hardware-$VERSION"
+          mkdir -p "dist/$D"
+          for b in voice-card master-board output-board backplane; do
+            mkdir -p "dist/$D/$b"
+            cp hardware/$b/*.pdf hardware/$b/bom.csv hardware/$b/README.md hardware/$b/DESIGN.md "dist/$D/$b/"
+          done
+          mkdir -p "dist/$D/front-panel"
+          cp hardware/front-panel/dxf/*.dxf hardware/front-panel/README.md "dist/$D/front-panel/"
+          cp hardware/front-panel/solidcraft/build_chassis.ts "dist/$D/front-panel/"
+          (cd dist && zip -qr "$D.zip" "$D")
+          ls -l dist
+
+      - name: Upload hardware files
+        uses: actions/upload-artifact@v7
+        with:
+          name: Saturn16-hardware
+          path: dist/*.zip
+          if-no-files-found: error
+
+  release:
+    name: Publish release
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: [build, firmware, hardware]
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v6
+
+      - name: Check the tag matches the version in CMakeLists.txt
+        run: |
+          VERSION=$(sed -n 's/^project(Saturn16 VERSION \([0-9.]*\).*/\1/p' CMakeLists.txt)
+          TAG="${GITHUB_REF_NAME#v}"
+          [ "${TAG%%-*}" = "$VERSION" ] || { echo "tag $GITHUB_REF_NAME does not match project version $VERSION"; exit 1; }
+
+      - uses: actions/download-artifact@v7
+        with:
+          path: artifacts
+          merge-multiple: true
+
+      - name: Create the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          ls -l artifacts
+          (cd artifacts && sha256sum * > SHA256SUMS.txt)
+          FLAGS=""
+          case "$GITHUB_REF_NAME" in *-*) FLAGS="--prerelease" ;; esac
+          gh release create "$GITHUB_REF_NAME" artifacts/* \
+            --title "Saturn 16 ${GITHUB_REF_NAME#v}" --generate-notes --verify-tag $FLAGS
