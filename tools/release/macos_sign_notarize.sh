@@ -24,6 +24,13 @@ for v in MACOS_CERT_P12 MACOS_CERT_PASSWORD MACOS_TEAM_ID ASC_KEY_P8 ASC_KEY_ID 
   [ -n "${!v:-}" ] || { echo "error: $v is not set"; exit 1; }
 done
 
+# Pasted secrets often end in a newline or space: strip it from the short values.
+trim() { printf '%s' "$1" | tr -d '[:space:]'; }
+MACOS_TEAM_ID="$(trim "$MACOS_TEAM_ID")"
+ASC_KEY_ID="$(trim "$ASC_KEY_ID")"
+ASC_ISSUER_ID="$(trim "$ASC_ISSUER_ID")"
+[ "${#MACOS_TEAM_ID}" -eq 10 ] || echo "warning: MACOS_TEAM_ID has ${#MACOS_TEAM_ID} characters; a team ID has 10"
+
 cleanup() {
   security delete-keychain "$KC" 2>/dev/null || true
   rm -rf "$WORK"
