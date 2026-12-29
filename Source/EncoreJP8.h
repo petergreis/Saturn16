@@ -1,3 +1,5 @@
+// Saturn 16 - Copyright (C) 2026 freethinker AG
+// SPDX-License-Identifier: AGPL-3.0-or-later
 // Saturn 16 - importer for Roland Jupiter-8 patches dumped by the Encore Electronics JP8MK
 // MIDI retrofit (no JUCE dependency).
 //

@@ -1,3 +1,5 @@
+// Saturn 16 - Copyright (C) 2026 freethinker AG
+// SPDX-License-Identifier: AGPL-3.0-or-later
 // Renders Saturn 16's engine with the same test settings as the Jup-8 V measurement jobs,
 // so tools/voicing/compare.py can analyse both the same way.
 // Usage: saturn_render <output folder>

@@ -1,4 +1,6 @@
 #!/usr/bin/env python3
+# Saturn 16 - Copyright (C) 2026 freethinker AG
+# SPDX-License-Identifier: AGPL-3.0-or-later
 """Generates the Jup-8 V measurement jobs for the voicing runner."""
 import json
 import sys

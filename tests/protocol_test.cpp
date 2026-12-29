@@ -1,3 +1,5 @@
+// Saturn 16 - Copyright (C) 2026 freethinker AG
+// SPDX-License-Identifier: AGPL-3.0-or-later
 // Tests the voice-bus protocol: round trip, CRC error detection, resync, and the
 // engine bridge (voice events from the synth arrive as bus messages).
 #include "protocol/VoiceBus.h"

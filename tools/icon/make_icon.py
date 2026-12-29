@@ -1,4 +1,6 @@
 #!/usr/bin/env python3
+# Saturn 16 - Copyright (C) 2026 freethinker AG
+# SPDX-License-Identifier: AGPL-3.0-or-later
 """Draws the Saturn 16 app icon (1024x1024 PNG) with cairo.
 
 A ringed planet in the panel's warm accents on a charcoal macOS-style rounded square,

@@ -1,3 +1,5 @@
+// Saturn 16 - Copyright (C) 2026 freethinker AG
+// SPDX-License-Identifier: AGPL-3.0-or-later
 // Saturn 16 firmware - full-system simulation and tests.
 //
 // Runs the master controller and all 8 voice cards on the computer: bus frames go from the

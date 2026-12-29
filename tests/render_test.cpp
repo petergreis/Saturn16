@@ -1,3 +1,5 @@
+// Saturn 16 - Copyright (C) 2026 freethinker AG
+// SPDX-License-Identifier: AGPL-3.0-or-later
 // Renders a short demo with the Saturn 16 engine to a WAV file, without JUCE.
 // Usage: render_test [output.wav]
 // Checks that the engine produces finite, non-silent audio in all three key modes.

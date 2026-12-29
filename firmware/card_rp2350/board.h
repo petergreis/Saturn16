@@ -1,3 +1,5 @@
+// Saturn 16 - Copyright (C) 2026 freethinker AG
+// SPDX-License-Identifier: AGPL-3.0-or-later
 // Saturn 16 voice card - pin assignment, matching hardware/voice-card (schematic rev A).
 // The card carries a Raspberry Pi Pico 2 module; GP numbers are the RP2350's.
 #pragma once

@@ -1,3 +1,5 @@
+// Saturn 16 - Copyright (C) 2026 freethinker AG
+// SPDX-License-Identifier: AGPL-3.0-or-later
 // Saturn 16 firmware - MIDI byte stream parser (running status, real-time bytes anywhere,
 // SysEx collected into a buffer). One parser per input (DIN, USB).
 #pragma once

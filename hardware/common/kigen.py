@@ -1,3 +1,5 @@
+# Saturn 16 - Copyright (C) 2026 freethinker AG
+# SPDX-License-Identifier: AGPL-3.0-or-later
 """Tiny KiCad 7 schematic writer: symbols, label-connected nets, power symbols, text.
 
 Connections are made the "net label" way: every pin gets a short wire stub and a label

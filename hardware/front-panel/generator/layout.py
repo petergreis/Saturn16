@@ -1,3 +1,5 @@
+# Saturn 16 - Copyright (C) 2026 freethinker AG
+# SPDX-License-Identifier: AGPL-3.0-or-later
 """Saturn 16 front panel, rear panel and chassis layout: the single source of truth.
 
 All sizes in mm.

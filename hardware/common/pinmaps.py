@@ -1,3 +1,5 @@
+# Saturn 16 - Copyright (C) 2026 freethinker AG
+# SPDX-License-Identifier: AGPL-3.0-or-later
 """Connector pinouts shared by the Saturn 16 boards, so both ends of every connection come
 from one table: the voice-card slots (DIN 41612 type C, rows a and c), the master ribbon and
 the output-board ribbon."""

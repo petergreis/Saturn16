@@ -1,3 +1,5 @@
+// Saturn 16 - Copyright (C) 2026 freethinker AG
+// SPDX-License-Identifier: AGPL-3.0-or-later
 // Saturn 16 - small helpers shared by the plugin voice and the voice-card firmware,
 // so both turn a patch into pitch and envelope times the same way.
 #pragma once

@@ -1,3 +1,5 @@
+// Saturn 16 - Copyright (C) 2026 freethinker AG
+// SPDX-License-Identifier: AGPL-3.0-or-later
 // Saturn 16 - MIDI learn: maps MIDI CC numbers to panel controls.
 //
 // A mapping targets a panel *slot* (for example "vcfCutoff"), not a fixed parameter: for

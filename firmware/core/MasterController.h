@@ -1,3 +1,5 @@
+// Saturn 16 - Copyright (C) 2026 freethinker AG
+// SPDX-License-Identifier: AGPL-3.0-or-later
 // Saturn 16 firmware - the master board (Teensy 4.1).
 //
 // Runs the same engine as the plugin in control-only mode: MIDI in, key modes, voice

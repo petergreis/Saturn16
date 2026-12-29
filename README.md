@@ -318,3 +318,24 @@ This repository uses **SHA-256 object IDs**. Use a recent version of Git, and ke
 Saturn 16 is an independent project and is not affiliated with or endorsed by Roland
 Corporation. "Jupiter-8" is a trademark of Roland Corporation and is used here only to
 describe the design influence.
+
+## Licence
+
+Copyright (C) 2026 freethinker AG.
+
+Saturn 16 is free software: you can redistribute it and/or modify it under the terms of the
+GNU Affero General Public License as published by the Free Software Foundation, either version 3
+of the License, or (at your option) any later version. This covers everything in this repository:
+the plugin, the firmware, the hardware design files and the tools.
+
+It is distributed in the hope that it will be useful, but WITHOUT ANY WARRANTY; without even the
+implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See [LICENSE](LICENSE)
+for the full text.
+
+In plain terms: anyone may use Saturn 16 for free, including to make and sell music. Anyone who
+distributes a modified version must publish its source under the same licence.
+
+Saturn 16 is built with [JUCE](https://juce.com), used under the AGPLv3, and the VST3 SDK (MIT
+licence). "Jupiter-8" is a trademark of Roland Corporation, which is not affiliated with this
+project.
+

@@ -1,4 +1,6 @@
 #!/usr/bin/env bash
+# Saturn 16 - Copyright (C) 2026 freethinker AG
+# SPDX-License-Identifier: AGPL-3.0-or-later
 # Builds the Teensy 4.1 master firmware with the stock arm-none-eabi toolchain and the
 # Teensy core / libraries from GitHub, for CI (no Teensyduino or PlatformIO needed).
 # For flashing at home, use PlatformIO or the Arduino IDE (see firmware/README.md).

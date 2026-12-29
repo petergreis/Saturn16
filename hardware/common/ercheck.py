@@ -1,3 +1,5 @@
+# Saturn 16 - Copyright (C) 2026 freethinker AG
+# SPDX-License-Identifier: AGPL-3.0-or-later
 """Connectivity checks on a KiCad XML netlist (stand-in for ERC with KiCad 7's CLI)."""
 import sys, xml.etree.ElementTree as ET, collections
 t = ET.parse(sys.argv[1]).getroot()

@@ -1,3 +1,5 @@
+// Saturn 16 - Copyright (C) 2026 freethinker AG
+// SPDX-License-Identifier: AGPL-3.0-or-later
 // Saturn 16 firmware - VCO autotune.
 //
 // Each of the card's 4 oscillators is tuned at 11 reference notes (C0 .. C10). For each note

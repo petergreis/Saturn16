@@ -1,3 +1,5 @@
+# Saturn 16 - Copyright (C) 2026 freethinker AG
+# SPDX-License-Identifier: AGPL-3.0-or-later
 """Generates the Saturn 16 master board KiCad project.
 
 Run:  python3 build.py <output folder>      (the repository keeps its output in ../kicad)

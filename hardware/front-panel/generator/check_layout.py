@@ -1,4 +1,6 @@
 #!/usr/bin/env python3
+# Saturn 16 - Copyright (C) 2026 freethinker AG
+# SPDX-License-Identifier: AGPL-3.0-or-later
 """Sanity checks on layout.py: every cutout inside its panel, clear of the rack ears and the
 chassis walls, and at least MIN_WEB of metal between any two cutouts."""
 import itertools

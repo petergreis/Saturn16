@@ -1,4 +1,6 @@
 #!/bin/bash
+# Saturn 16 - Copyright (C) 2026 freethinker AG
+# SPDX-License-Identifier: AGPL-3.0-or-later
 # Sets up a private Python environment (first run only) and starts the voicing runner.
 set -e
 cd "$(dirname "$0")"

@@ -1,3 +1,5 @@
+# Saturn 16 - Copyright (C) 2026 freethinker AG
+# SPDX-License-Identifier: AGPL-3.0-or-later
 """Checks the connections between the Saturn 16 boards, from their KiCad netlists:
 every backplane slot pin against the voice card's connector, the master and output ribbons
 against their boards, and each slot's ID straps against its slot number.

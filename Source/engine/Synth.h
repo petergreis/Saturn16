@@ -1,3 +1,5 @@
+// Saturn 16 - Copyright (C) 2026 freethinker AG
+// SPDX-License-Identifier: AGPL-3.0-or-later
 // Saturn 16 - 16-voice engine: key modes, unison, portamento, expression,
 // arpeggiator and 2x oversampling.
 // No JUCE dependency: the same code is meant to run in the plugin and, later,

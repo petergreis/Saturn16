@@ -1,4 +1,6 @@
 #!/usr/bin/env bash
+# Saturn 16 - Copyright (C) 2026 freethinker AG
+# SPDX-License-Identifier: AGPL-3.0-or-later
 # Sign, notarise and staple the macOS release bundles, then rebuild the zip.
 #
 #   tools/release/macos_sign_notarize.sh <stage dir> <zip path>

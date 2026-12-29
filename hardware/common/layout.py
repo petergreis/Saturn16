@@ -1,3 +1,5 @@
+# Saturn 16 - Copyright (C) 2026 freethinker AG
+# SPDX-License-Identifier: AGPL-3.0-or-later
 """Layout helpers shared by the Saturn 16 board generators: reference numbering, rows of
 two-pin parts joined by net labels, ICs with a pin -> net map, decoupling."""
 import kigen

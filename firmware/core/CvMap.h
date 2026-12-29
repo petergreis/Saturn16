@@ -1,3 +1,5 @@
+// Saturn 16 - Copyright (C) 2026 freethinker AG
+// SPDX-License-Identifier: AGPL-3.0-or-later
 // Saturn 16 firmware - from control values to DAC codes.
 //
 // The voice card computes every control voltage in musical units first (notes, octaves,

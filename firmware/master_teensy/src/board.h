@@ -1,3 +1,5 @@
+// Saturn 16 - Copyright (C) 2026 freethinker AG
+// SPDX-License-Identifier: AGPL-3.0-or-later
 // Saturn 16 master (Teensy 4.1) - pin assignment, matching hardware/master-board (rev A).
 // CI checks the schematic against kCardCs (hardware/master-board/generator/check_pins.py).
 #pragma once

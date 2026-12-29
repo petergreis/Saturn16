@@ -1,3 +1,5 @@
+// Saturn 16 - Copyright (C) 2026 freethinker AG
+// SPDX-License-Identifier: AGPL-3.0-or-later
 // Plugin-level smoke test: parameters, factory patches, user patch and performance
 // round trips, and audio from the full processor (with the arpeggiator on).
 #include "../Source/PluginProcessor.h"

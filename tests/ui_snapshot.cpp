@@ -1,3 +1,5 @@
+// Saturn 16 - Copyright (C) 2026 freethinker AG
+// SPDX-License-Identifier: AGPL-3.0-or-later
 // Renders the Saturn 16 editor to a PNG, for checking the panel layout without a DAW.
 // Usage: ui_snapshot out.png [width]
 #include "../Source/PluginProcessor.h"

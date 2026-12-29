@@ -1,3 +1,5 @@
+# Saturn 16 - Copyright (C) 2026 freethinker AG
+# SPDX-License-Identifier: AGPL-3.0-or-later
 """Checks that the master board's Teensy pins carry the nets the firmware expects
 (firmware/master_teensy/src/board.h). Usage: check_pins.py <netlist.xml>"""
 import sys, xml.etree.ElementTree as ET

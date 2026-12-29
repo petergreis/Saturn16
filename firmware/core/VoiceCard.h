@@ -1,3 +1,5 @@
+// Saturn 16 - Copyright (C) 2026 freethinker AG
+// SPDX-License-Identifier: AGPL-3.0-or-later
 // Saturn 16 firmware - one voice card: 2 voices, 24 control voltages, autotune.
 //
 // The card receives note events, parameter values and the LFO from the master (see

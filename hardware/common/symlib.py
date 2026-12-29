@@ -1,3 +1,5 @@
+# Saturn 16 - Copyright (C) 2026 freethinker AG
+# SPDX-License-Identifier: AGPL-3.0-or-later
 """Minimal KiCad .kicad_sym reader: extracts symbol s-expressions and their pins."""
 import os, re
 # KiCad's symbol library folder: KICAD7_SYMBOL_DIR / KICAD_SYMBOL_DIR, else the usual places

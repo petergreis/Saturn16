@@ -1,3 +1,5 @@
+// Saturn 16 - Copyright (C) 2026 freethinker AG
+// SPDX-License-Identifier: AGPL-3.0-or-later
 #pragma once
 
 #include <juce_audio_utils/juce_audio_utils.h>

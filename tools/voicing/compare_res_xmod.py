@@ -1,4 +1,6 @@
 #!/usr/bin/env python3
+# Saturn 16 - Copyright (C) 2026 freethinker AG
+# SPDX-License-Identifier: AGPL-3.0-or-later
 """Job 15: resonance law in detail, and cross mod measured as VCO-1 pitch over time while
 VCO-2 runs in LOW FREQ mode.
 Usage: compare_res_xmod.py <jup renders folder> <saturn renders folder>

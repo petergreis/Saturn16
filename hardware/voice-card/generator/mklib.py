@@ -1,3 +1,5 @@
+# Saturn 16 - Copyright (C) 2026 freethinker AG
+# SPDX-License-Identifier: AGPL-3.0-or-later
 """Writes the project symbol library (Saturn16.kicad_sym) and footprint library (Saturn16.pretty)
 for the parts the KiCad standard libraries don't have. Pinouts are from the manufacturers'
 datasheets (sources in hardware/README.md)."""

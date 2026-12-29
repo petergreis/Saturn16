@@ -1,3 +1,5 @@
+// Saturn 16 - Copyright (C) 2026 freethinker AG
+// SPDX-License-Identifier: AGPL-3.0-or-later
 #include "RackPanel.h"
 #include "PatchBrowser.h"
 
@@ -715,6 +717,16 @@ void RackPanel::paint (juce::Graphics& g)
     g.setFont (legendFont (9.5f));
     g.drawText ("PLAY WITH THE MOUSE, OR CLICK THE KEYS AND USE A W S E D F T G Y H U J K",
                 drawerArea.withTrimmedLeft (kEar + 14).withHeight (18).translated (0, 2), juce::Justification::centredLeft);
+
+    // Licence notice (AGPLv3, section 5(d): interactive programs show the legal notices)
+   #ifdef JucePlugin_VersionString
+    const juce::String version = " " JucePlugin_VersionString;
+   #else
+    const juce::String version;
+   #endif
+    g.drawText ("SATURN 16" + version + "  |  (C) 2026 FREETHINKER AG  |  GNU AGPLv3, NO WARRANTY  |  "
+                "GITHUB.COM/PETERGREIS/SATURN16",
+                drawerArea.withTrimmedRight (kEar + 14).withHeight (18).translated (0, 2), juce::Justification::centredRight);
 }
 
 //==============================================================================

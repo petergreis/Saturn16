@@ -1,3 +1,5 @@
+// Saturn 16 - Copyright (C) 2026 freethinker AG
+// SPDX-License-Identifier: AGPL-3.0-or-later
 // Saturn 16 - plugin parameter table.
 // Every part (Upper, Lower) gets one copy of each per-part parameter,
 // with an id prefix of "u_" or "l_".

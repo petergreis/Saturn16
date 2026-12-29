@@ -1,3 +1,5 @@
+// Saturn 16 - Copyright (C) 2026 freethinker AG
+// SPDX-License-Identifier: AGPL-3.0-or-later
 // Saturn 16 firmware - patch bank on the master's SD card.
 //
 // One file, PATCHES.S16, holds 128 patches. Each patch stores the 38 part parameters as

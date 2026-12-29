@@ -1,3 +1,5 @@
+# Saturn 16 - Copyright (C) 2026 freethinker AG
+# SPDX-License-Identifier: AGPL-3.0-or-later
 """Draws simple rectangular KiCad symbols (pins on the left and right) for project libraries."""
 import math
 

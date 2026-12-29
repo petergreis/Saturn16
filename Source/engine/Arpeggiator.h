@@ -1,3 +1,5 @@
+// Saturn 16 - Copyright (C) 2026 freethinker AG
+// SPDX-License-Identifier: AGPL-3.0-or-later
 // Saturn 16 - arpeggiator (no JUCE dependency).
 // Modes and range follow the Jupiter-8 (Up, Down, Up/Down, Random; 1-4 octaves).
 // Clock sources: internal rate, host tempo (beat-aligned) or incoming MIDI clock.

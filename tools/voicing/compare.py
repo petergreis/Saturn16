@@ -1,4 +1,6 @@
 #!/usr/bin/env python3
+# Saturn 16 - Copyright (C) 2026 freethinker AG
+# SPDX-License-Identifier: AGPL-3.0-or-later
 """Compares Saturn 16 renders with Jup-8 V renders of the same test set.
 Usage: compare.py <jup renders folder (with job subfolders)> <saturn renders folder>
 """

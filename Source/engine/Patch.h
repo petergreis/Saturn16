@@ -1,3 +1,5 @@
+// Saturn 16 - Copyright (C) 2026 freethinker AG
+// SPDX-License-Identifier: AGPL-3.0-or-later
 // Saturn 16 - voice engine
 // One Patch describes one part (Upper or Lower), modelled on the Jupiter-8 panel.
 // This file has no JUCE dependency so it can be shared with the hardware firmware.

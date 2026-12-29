@@ -1,3 +1,5 @@
+// Saturn 16 - Copyright (C) 2026 freethinker AG
+// SPDX-License-Identifier: AGPL-3.0-or-later
 // Saturn 16 - master-to-voice-card bus protocol (no JUCE dependency).
 // See docs/voice-bus-protocol.md for the full description.
 //
